@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* KMRL Official Colors - Government PSU Branding */
+    --primary: 179 99% 34%; /* #01AEA9 - KMRL Teal */
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 221.2 83.2% 65%;
+    --primary-dark: 221.2 83.2% 40%;
+    
+    --secondary: 207 100% 33%; /* #005DAA - KMRL Blue */
+    --secondary-foreground: 0 0% 100%;
+    
+    /* Backgrounds */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    
+    /* Section alternative background */
+    --section-alt: 210 40% 96%; /* #F1F5F9 - Light Grey */
+    
+    /* Cards */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    
+    /* Muted */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 34%;
+    
+    /* Accent - Info Blue */
+    --accent: 217 91% 60%; /* #2563EB */
+    --accent-foreground: 0 0% 100%;
+    
+    /* Warning - Saffron */
+    --warning: 25 95% 53%; /* #F97316 */
+    --warning-foreground: 0 0% 100%;
+    
+    /* Destructive - Critical Red */
+    --destructive: 0 72% 51%; /* #DC2626 */
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders */
+    --border: 214 31% 91%; /* #E5E7EB */
+    --input: 214 31% 91%;
+    --ring: 179 99% 42%;
+    
+    --radius: 0.5rem;
+    --success: 142.1 76.2% 36.3%;
+    --info: 200.1 95.8% 53.1%;
+    
+    /* Charts */
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+  }
+
+  .dark {
+    /* Pure black and dark grey backgrounds */
+    --background: 0 0% 0%; /* Pure black */
+    --foreground: 0 0% 95%; /* Light grey for text */
+    
+    /* Section alternative background - slightly lighter than pure black */
+    --section-alt: 0 0% 6%; /* Very dark grey */
+    
+    /* Cards - dark grey with good contrast */
+    --card: 0 0% 8%; /* Dark grey */
+    --card-foreground: 0 0% 95%; /* Light grey */
+    
+    /* Popovers - slightly lighter than cards */
+    --popover: 0 0% 10%; /* Medium dark grey */
+    --popover-foreground: 0 0% 95%;
+    
+    --primary: 179 99% 34%;
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 207 100% 33%;
+    --secondary-foreground: 0 0% 100%;
+    
+    /* Muted elements - dark grey with good contrast */
+    --muted: 0 0% 15%; /* Lighter dark grey */
+    --muted-foreground: 0 0% 65%; /* Medium grey for muted text */
+    
+    --accent: 217 91% 60%;
+    --accent-foreground: 0 0% 100%;
+    
+    --warning: 25 95% 53%;
+    --warning-foreground: 0 0% 100%;
+    
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders - subtle grey for definition */
+    --border: 0 0% 20%; /* Dark grey borders */
+    --input: 0 0% 18%; /* Slightly darker for inputs */
+    --ring: 179 99% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Support Malayalam Unicode rendering */
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-medium tracking-tight text-foreground;
+  }
+  
+  /* Malayalam language support */
+  [lang="ml"], [lang="ml"] * {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Malayalam", "Manjari", "Meera", system-ui, sans-serif;
+    letter-spacing: normal;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  /* Landing Page Utilities */
+  .section-container {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+
+  .section-alt {
+    @apply bg-section-alt;
+  }
+
+  /* PSU-grade card - no shadows, subtle border */
+  .govt-card {
+    @apply bg-card border border-border rounded p-6;
+  }
+
+  .govt-divider {
+    @apply border-t border-border;
+  }
+
+  /* Department badge colors */
+  .badge-safety {
+    @apply bg-destructive text-destructive-foreground;
+  }
+
+  .badge-compliance {
+    @apply bg-warning text-warning-foreground;
+  }
+
+  .badge-finance {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .badge-engineering {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .badge-hr {
+    @apply bg-muted-foreground text-background;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-primary {
+    @apply bg-gradient-to-br from-primary via-primary-light to-primary-dark;
+  }
+  
+  .text-gradient-primary {
+    @apply bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent;
+  }
+  
+  .shadow-elevated {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Animations */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out;
+  }
+
+  /* Language switch animation */
+  .lang-transition {
+    transition: opacity 200ms ease-in-out, transform 200ms ease-in-out;
+  }
+
+  .lang-fade-enter {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  .lang-fade-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Line clamp utilities for text truncation */
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

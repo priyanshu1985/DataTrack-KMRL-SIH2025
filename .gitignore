@@ -1,3 +1,22 @@
+# ============================================
+# 🔐 CREDENTIALS & SECRETS (CRITICAL)
+# ============================================
+*.pem
+*.key
+*.p12
+*credentials*.json
+google-cloud-credentials.json
+service-account*.json
+firebase-adminsdk*.json
+.env
+.env.*
+!.env.example
+!.env.example.*
+
+# User seed data and secrets
+secrets/
+seeded-users.json
+
 # Dependencies
 node_modules/
 npm-debug.log*
@@ -123,13 +142,21 @@ dist/
 ehthumbs.db
 Thumbs.db
 
-# Logs
+# Logs and Debug Files
 logs
 *.log
+debug.log
+error.log
+combined.log
 
-# Temporary folders
+# Temporary folders and files
 tmp/
 temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
 
 # Build directories
 build/
@@ -143,6 +170,8 @@ dist/
 # Uploads and user content
 uploads/
 public/uploads/
+server/uploads/**/*
+!server/uploads/.gitkeep
 
 # Docker
 .dockerignore
@@ -192,12 +221,17 @@ pnpm-lock.yaml
 # Local development
 .env.example.local
 
-# AI/ML model files
+# AI/ML model files (weights, not source code)
 *.h5
 *.pkl
 *.joblib
-models/
-weights/
+*.pt
+*.pth
+*.onnx
+/models/
+/weights/
+# Don't ignore src/models/ directories (they contain source code)
+!**/src/models/
 
 # Documentation build
 docs/_build/
@@ -256,4 +290,10 @@ public/demo-documents/*.doc*
 
 KMRL-Documents-copy/
 
+.env-server
+
+service-account.json
+
+worker.env
+D:\SIH 2025\KMRL Project\DataTrack-KMRL-SIH2025\backend\worker.env
 credentials.json

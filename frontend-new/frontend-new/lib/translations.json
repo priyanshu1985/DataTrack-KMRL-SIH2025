@@ -1,0 +1,1163 @@
+{
+  "nav.dashboard": {
+    "en": "Dashboard",
+    "ml": "ഡാഷ്‌ബോർഡ്"
+  },
+  "nav.documents": {
+    "en": "Documents",
+    "ml": "രേഖകൾ"
+  },
+  "nav.upload": {
+    "en": "Upload",
+    "ml": "അപ്‌ലോഡ്"
+  },
+  "nav.analytics": {
+    "en": "Analytics",
+    "ml": "വിശകലനം"
+  },
+  "nav.compliance": {
+    "en": "Compliance",
+    "ml": "പാലിക്കൽ"
+  },
+  "nav.search": {
+    "en": "Search",
+    "ml": "തിരയുക"
+  },
+  "nav.settings": {
+    "en": "Settings",
+    "ml": "ക്രമീകരണങ്ങൾ"
+  },
+  "nav.profile": {
+    "en": "Profile",
+    "ml": "പ്രൊഫൈൽ"
+  },
+  "nav.signOut": {
+    "en": "Sign out",
+    "ml": "സൈൻ ഔട്ട്"
+  },
+  "nav.home": {
+    "en": "Home",
+    "ml": "ഹോം"
+  },
+  "nav.about": {
+    "en": "About",
+    "ml": "കുറിച്ച്"
+  },
+  "nav.contact": {
+    "en": "Contact",
+    "ml": "ബന്ധപ്പെടുക"
+  },
+  "nav.systemArchitecture": {
+    "en": "System Architecture",
+    "ml": "സിസ്റ്റം ആർക്കിടെക്ചർ"
+  },
+  "user.profile": {
+    "en": "Profile",
+    "ml": "പ്രൊഫൈൽ"
+  },
+  "user.settings": {
+    "en": "Settings",
+    "ml": "ക്രമീകരണങ്ങൾ"
+  },
+  "user.logout": {
+    "en": "Sign out",
+    "ml": "സൈൻ ഔട്ട്"
+  },
+  "user.myAccount": {
+    "en": "My Account",
+    "ml": "എന്റെ അക്കൗണ്ട്"
+  },
+  "common.search": {
+    "en": "Search",
+    "ml": "തിരയുക"
+  },
+  "common.filter": {
+    "en": "Filter",
+    "ml": "ഫിൽട്ടർ"
+  },
+  "common.sort": {
+    "en": "Sort",
+    "ml": "അടുക്കുക"
+  },
+  "common.save": {
+    "en": "Save",
+    "ml": "സംരക്ഷിക്കുക"
+  },
+  "common.cancel": {
+    "en": "Cancel",
+    "ml": "റദ്ദാക്കുക"
+  },
+  "common.delete": {
+    "en": "Delete",
+    "ml": "ഇല്ലാതാക്കുക"
+  },
+  "common.edit": {
+    "en": "Edit",
+    "ml": "എഡിറ്റ് ചെയ്യുക"
+  },
+  "common.view": {
+    "en": "View",
+    "ml": "കാണുക"
+  },
+  "common.download": {
+    "en": "Download",
+    "ml": "ഡൗൺലോഡ്"
+  },
+  "common.upload": {
+    "en": "Upload",
+    "ml": "അപ്‌ലോഡ്"
+  },
+  "common.close": {
+    "en": "Close",
+    "ml": "അടയ്ക്കുക"
+  },
+  "common.back": {
+    "en": "Back",
+    "ml": "തിരികെ"
+  },
+  "common.next": {
+    "en": "Next",
+    "ml": "അടുത്തത്"
+  },
+  "common.previous": {
+    "en": "Previous",
+    "ml": "മുമ്പത്തേത്"
+  },
+  "common.submit": {
+    "en": "Submit",
+    "ml": "സമർപ്പിക്കുക"
+  },
+  "common.loading": {
+    "en": "Loading",
+    "ml": "ലോഡ് ചെയ്യുന്നു"
+  },
+  "common.success": {
+    "en": "Success",
+    "ml": "വിജയം"
+  },
+  "common.error": {
+    "en": "Error",
+    "ml": "പിശക്"
+  },
+  "common.warning": {
+    "en": "Warning",
+    "ml": "മുന്നറിയിപ്പ്"
+  },
+  "common.info": {
+    "en": "Info",
+    "ml": "വിവരം"
+  },
+  "dashboard.title": {
+    "en": "Dashboard",
+    "ml": "ഡാഷ്‌ബോർഡ്"
+  },
+  "dashboard.overview": {
+    "en": "Overview",
+    "ml": "അവലോകനം"
+  },
+  "dashboard.recentDocuments": {
+    "en": "Recent Documents",
+    "ml": "സമീപകാല രേഖകൾ"
+  },
+  "dashboard.statistics": {
+    "en": "Statistics",
+    "ml": "സ്ഥിതിവിവരക്കണക്കുകൾ"
+  },
+  "dashboard.welcome": {
+    "en": "Welcome",
+    "ml": "സ്വാഗതം"
+  },
+  "documents.title": {
+    "en": "Documents",
+    "ml": "രേഖകൾ"
+  },
+  "documents.allDocuments": {
+    "en": "All Documents",
+    "ml": "എല്ലാ രേഖകളും"
+  },
+  "documents.uploadDocument": {
+    "en": "Upload Document",
+    "ml": "രേഖ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "documents.viewDocument": {
+    "en": "View Document",
+    "ml": "രേഖ കാണുക"
+  },
+  "documents.deleteDocument": {
+    "en": "Delete Document",
+    "ml": "രേഖ ഇല്ലാതാക്കുക"
+  },
+  "documents.noDocuments": {
+    "en": "No documents found",
+    "ml": "രേഖകളൊന്നും കണ്ടെത്തിയില്ല"
+  },
+  "documents.searchPlaceholder": {
+    "en": "Search documents...",
+    "ml": "രേഖകൾ തിരയുക..."
+  },
+  "architecture.title": {
+    "en": "System Architecture",
+    "ml": "സിസ്റ്റം ആർക്കിടെക്ചർ"
+  },
+  "architecture.overview": {
+    "en": "Overview",
+    "ml": "അവലോകനം"
+  },
+  "architecture.diagram": {
+    "en": "Architecture Diagram",
+    "ml": "ആർക്കിടെക്ചർ ഡയഗ്രാം"
+  },
+  "architecture.components": {
+    "en": "Components",
+    "ml": "ഘടകങ്ങൾ"
+  },
+  "architecture.dataFlow": {
+    "en": "Data Flow",
+    "ml": "ഡാറ്റ ഫ്ലോ"
+  },
+  "architecture.security": {
+    "en": "Security",
+    "ml": "സുരക്ഷ"
+  },
+  "architecture.frontend": {
+    "en": "Frontend Layer",
+    "ml": "ഫ്രണ്ട്എൻഡ് ലെയർ"
+  },
+  "architecture.backend": {
+    "en": "Backend Services",
+    "ml": "ബാക്ക്എൻഡ് സേവനങ്ങൾ"
+  },
+  "architecture.ai": {
+    "en": "AI & Processing",
+    "ml": "എഐ & പ്രോസസ്സിംഗ്"
+  },
+  "architecture.storage": {
+    "en": "Data Storage",
+    "ml": "ഡാറ്റ സ്റ്റോറേജ്"
+  },
+  "architecture.performance": {
+    "en": "Performance",
+    "ml": "പ്രവർത്തനം"
+  },
+  "architecture.documentation": {
+    "en": "Documentation",
+    "ml": "ഡോക്യുമെന്റേഷൻ"
+  },
+  "architecture.quickStats": {
+    "en": "Quick Stats",
+    "ml": "ദ്രുത സ്ഥിതിവിവരക്കണക്കുകൾ"
+  },
+  "architecture.stat.uptime": {
+    "en": "Uptime",
+    "ml": "അപ്‌ടൈം"
+  },
+  "architecture.stat.response": {
+    "en": "Response",
+    "ml": "പ്രതികരണം"
+  },
+  "architecture.stat.users": {
+    "en": "Users",
+    "ml": "ഉപയോക്താക്കൾ"
+  },
+  "architecture.hero.badge": {
+    "en": "Technical Documentation",
+    "ml": "സാങ്കേതിക ഡോക്യുമെന്റേഷൻ"
+  },
+  "architecture.hero.subtitle": {
+    "en": "Comprehensive overview of the DataTrack document management system's technical architecture, showcasing our modern, scalable, and secure infrastructure.",
+    "ml": "ഡാറ്റാട്രാക്ക് ഡോക്യുമെന്റ് മാനേജ്മെന്റ് സിസ്റ്റത്തിന്റെ സാങ്കേതിക ആർക്കിടെക്ചറിന്റെ സമഗ്ര അവലോകനം, നമ്മുടെ ആധുനിക, സ്കെയിലബിൾ, സുരക്ഷിത അടിസ്ഥാന സൗകര്യങ്ങൾ പ്രദർശിപ്പിക്കുന്നു."
+  },
+  "architecture.actions.downloadDiagram": {
+    "en": "Download Diagram",
+    "ml": "ഡയഗ്രാം ഡൗൺലോഡ് ചെയ്യുക"
+  },
+  "architecture.actions.viewFullSize": {
+    "en": "View Full Size",
+    "ml": "പൂർണ്ണ വലുപ്പത്തിൽ കാണുക"
+  },
+  "architecture.header.systemArchitecture": {
+    "en": "System Architecture",
+    "ml": "സിസ്റ്റം ആർക്കിടെക്ചർ"
+  },
+  "auth.login": {
+    "en": "Login",
+    "ml": "ലോഗിൻ"
+  },
+  "cta.backToHome": {
+    "en": "Back to Home",
+    "ml": "ഹോംിലേക്ക് തിരികെ"
+  },
+  "cta.accessPortal": {
+    "en": "Access Portal",
+    "ml": "പോർട്ടലിലേക്ക് പ്രവേശിക്കുക"
+  },
+  "brand.copyright": {
+    "en": "© Kochi Metro Rail Limited",
+    "ml": "© കൊച്ചി മെട്രോ റെയിൽ ലിമിറ്റഡ്"
+  },
+  "brand.govTag": {
+    "en": "Government of Kerala",
+    "ml": "കേരള സർക്കാർ"
+  },
+  "brand.version": {
+    "en": "v1.0",
+    "ml": "v1.0"
+  },
+  "dashboard.systemHealth": {
+    "en": "System Health",
+    "ml": "സിസ്റ്റം ആരോഗ്യ നില"
+  },
+  "dashboard.viewDetails": {
+    "en": "View Details",
+    "ml": "വിശദാംശങ്ങൾ കാണുക"
+  },
+  "page.upload.maxFileSize": {
+    "en": "Max file size",
+    "ml": "പരമാവധി ഫയൽ വലുപ്പം"
+  },
+  "page.upload.supportedFormats": {
+    "en": "Supported formats",
+    "ml": "പിന്തുണയ്ക്കുന്ന ഫോർമാറ്റുകൾ"
+  },
+  "page.search.clearFilters": {
+    "en": "Clear Filters",
+    "ml": "ഫിൽട്ടറുകൾ നീക്കുക"
+  },
+  "page.search.applyFilters": {
+    "en": "Apply Filters",
+    "ml": "ഫിൽട്ടറുകൾ പ്രയോഗിക്കുക"
+  },
+  "page.compliance.lastUpdated": {
+    "en": "Last Updated",
+    "ml": "അവസാനം പുതുക്കിയത്"
+  },
+  "page.compliance.policyDocs": {
+    "en": "Policy Documents",
+    "ml": "പോളിസി ഡോക്യുമെന്റുകൾ"
+  },
+  "page.analytics.refresh": {
+    "en": "Refresh",
+    "ml": "റിഫ്രെഷ്"
+  },
+  "page.analytics.exportCSV": {
+    "en": "Export CSV",
+    "ml": "CSV കയറ്റുമതി"
+  },
+  "page.users.searchPlaceholder": {
+    "en": "Search users...",
+    "ml": "ഉപയോക്താക്കളെ തിരയുക..."
+  },
+  "page.users.editUser": {
+    "en": "Edit User",
+    "ml": "ഉപയോക്താവിനെ എഡിറ്റ് ചെയ്യുക"
+  },
+  "page.users.deleteUser": {
+    "en": "Delete User",
+    "ml": "ഉപയോക്താവിനെ ഇല്ലാതാക്കുക"
+  },
+  "page.settings.language": {
+    "en": "Language",
+    "ml": "ഭാഷ"
+  },
+  "page.settings.theme": {
+    "en": "Theme",
+    "ml": "തീം"
+  },
+  "page.settings.saveChanges": {
+    "en": "Save Changes",
+    "ml": "മാറ്റങ്ങൾ സംരക്ഷിക്കുക"
+  },
+  "brand.name": {
+    "en": "DataTrack",
+    "ml": "ഡാറ്റാട്രാക്ക്"
+  },
+  "brand.tagline": {
+    "en": "Kochi Metro Rail Ltd",
+    "ml": "കൊച്ചി മെട്രോ റെയിൽ ലിമിറ്റഡ്"
+  },
+  "brand.organization": {
+    "en": "Kochi Metro Rail Limited",
+    "ml": "കൊച്ചി മെട്രോ റെയിൽ ലിമിറ്റഡ്"
+  },
+  "sidebar.uploadDocuments": {
+    "en": "Upload Documents",
+    "ml": "രേഖകൾ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "sidebar.searchBrowse": {
+    "en": "Search & Browse",
+    "ml": "തിരയുക & ബ്രൗസ് ചെയ്യുക"
+  },
+  "sidebar.userManagement": {
+    "en": "User Management",
+    "ml": "ഉപയോക്തൃ മാനേജ്‌മെന്റ്"
+  },
+  "sidebar.needHelp": {
+    "en": "Need Help?",
+    "ml": "സഹായം വേണോ?"
+  },
+  "sidebar.helpDescription": {
+    "en": "Check our documentation for guides and tutorials.",
+    "ml": "ഗൈഡുകൾക്കും ട്യൂട്ടോറിയലുകൾക്കും ഞങ്ങളുടെ ഡോക്യുമെന്റേഷൻ പരിശോധിക്കുക."
+  },
+  "sidebar.viewDocumentation": {
+    "en": "View Documentation",
+    "ml": "ഡോക്യുമെന്റേഷൻ കാണുക"
+  },
+  "page.dashboard.title": {
+    "en": "Dashboard",
+    "ml": "ഡാഷ്‌ബോർഡ്"
+  },
+  "page.dashboard.welcome": {
+    "en": "Welcome Back",
+    "ml": "തിരികെ സ്വാഗതം"
+  },
+  "page.dashboard.overview": {
+    "en": "System Overview",
+    "ml": "സിസ്റ്റം അവലോകനം"
+  },
+  "page.dashboard.totalDocuments": {
+    "en": "Total Documents",
+    "ml": "മൊത്തം രേഖകൾ"
+  },
+  "page.dashboard.recentUploads": {
+    "en": "Recent Uploads",
+    "ml": "സമീപകാല അപ്‌ലോഡുകൾ"
+  },
+  "page.dashboard.pendingReview": {
+    "en": "Pending Review",
+    "ml": "അവലോകനം തീർപ്പാക്കാത്തത്"
+  },
+  "page.dashboard.processed": {
+    "en": "Processed",
+    "ml": "പ്രോസസ് ചെയ്തത്"
+  },
+  "page.dashboard.healthStatus": {
+    "en": "Health Status",
+    "ml": "ആരോഗ്യ നില"
+  },
+  "page.dashboard.systemHealthy": {
+    "en": "All systems operational",
+    "ml": "എല്ലാ സിസ്റ്റങ്ങളും പ്രവർത്തിക്കുന്നു"
+  },
+  "page.dashboard.recentDocuments": {
+    "en": "Recent Documents",
+    "ml": "സമീപകാല രേഖകൾ"
+  },
+  "page.dashboard.viewAll": {
+    "en": "View All",
+    "ml": "എല്ലാം കാണുക"
+  },
+  "page.dashboard.quickActions": {
+    "en": "Quick Actions",
+    "ml": "ദ്രുത പ്രവർത്തനങ്ങൾ"
+  },
+  "page.dashboard.uploadNew": {
+    "en": "Upload New Document",
+    "ml": "പുതിയ രേഖ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "page.dashboard.searchDocuments": {
+    "en": "Search Documents",
+    "ml": "രേഖകൾ തിരയുക"
+  },
+  "page.dashboard.viewAnalytics": {
+    "en": "View Analytics",
+    "ml": "വിശകലനം കാണുക"
+  },
+  "page.upload.title": {
+    "en": "Upload Documents",
+    "ml": "രേഖകൾ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "page.upload.dragDrop": {
+    "en": "Drag & drop files here",
+    "ml": "ഫയലുകൾ ഇവിടെ വലിച്ചിടുക"
+  },
+  "page.upload.orBrowse": {
+    "en": "or browse",
+    "ml": "അല്ലെങ്കിൽ ബ്രൗസ് ചെയ്യുക"
+  },
+  "page.upload.selectFiles": {
+    "en": "Select Files",
+    "ml": "ഫയലുകൾ തിരഞ്ഞെടുക്കുക"
+  },
+  "page.upload.uploadProgress": {
+    "en": "Upload Progress",
+    "ml": "അപ്‌ലോഡ് പുരോഗതി"
+  },
+  "page.upload.processing": {
+    "en": "Processing",
+    "ml": "പ്രോസസ്സിംഗ്"
+  },
+  "page.upload.completed": {
+    "en": "Completed",
+    "ml": "പൂർത്തിയായി"
+  },
+  "page.upload.failed": {
+    "en": "Failed",
+    "ml": "പരാജയപ്പെട്ടു"
+  },
+  "page.upload.documentDetails": {
+    "en": "Document Details",
+    "ml": "രേഖയുടെ വിശദാംശങ്ങൾ"
+  },
+  "page.upload.category": {
+    "en": "Category",
+    "ml": "വിഭാഗം"
+  },
+  "page.upload.department": {
+    "en": "Department",
+    "ml": "വകുപ്പ്"
+  },
+  "page.upload.priority": {
+    "en": "Priority",
+    "ml": "മുൻഗണന"
+  },
+  "page.upload.description": {
+    "en": "Upload and process documents for the DataTrack system",
+    "ml": "ഡാറ്റാട്രാക്ക് സിസ്റ്റത്തിനായി രേഖകൾ അപ്‌ലോഡ് ചെയ്യുകയും പ്രോസസ്സ് ചെയ്യുകയും ചെയ്യുക"
+  },
+  "page.search.title": {
+    "en": "Search & Browse Documents",
+    "ml": "രേഖകൾ തിരയുകയും ബ്രൗസ് ചെയ്യുകയും ചെയ്യുക"
+  },
+  "page.search.searchPlaceholder": {
+    "en": "Search by title, content, or keywords...",
+    "ml": "ശീർഷകം, ഉള്ളടക്കം അല്ലെങ്കിൽ കീവേഡുകൾ ഉപയോഗിച്ച് തിരയുക..."
+  },
+  "page.search.filters": {
+    "en": "Filters",
+    "ml": "ഫിൽട്ടറുകൾ"
+  },
+  "page.search.allCategories": {
+    "en": "All Categories",
+    "ml": "എല്ലാ വിഭാഗങ്ങളും"
+  },
+  "page.search.allStatus": {
+    "en": "All Status",
+    "ml": "എല്ലാ നില"
+  },
+  "page.search.sortBy": {
+    "en": "Sort By",
+    "ml": "അടുക്കുക"
+  },
+  "page.search.date": {
+    "en": "Date",
+    "ml": "തീയതി"
+  },
+  "page.search.relevance": {
+    "en": "Relevance",
+    "ml": "പ്രസക്തി"
+  },
+  "page.search.results": {
+    "en": "Results",
+    "ml": "ഫലങ്ങൾ"
+  },
+  "page.search.noResults": {
+    "en": "No documents found",
+    "ml": "രേഖകളൊന്നും കണ്ടെത്തിയില്ല"
+  },
+  "page.compliance.title": {
+    "en": "Compliance Tracking",
+    "ml": "പാലിക്കൽ ട്രാക്കിംഗ്"
+  },
+  "page.compliance.overview": {
+    "en": "Compliance Overview",
+    "ml": "പാലിക്കൽ അവലോകനം"
+  },
+  "page.compliance.status": {
+    "en": "Compliance Status",
+    "ml": "പാലിക്കൽ നില"
+  },
+  "page.compliance.compliant": {
+    "en": "Compliant",
+    "ml": "പാലിക്കുന്നു"
+  },
+  "page.compliance.nonCompliant": {
+    "en": "Non-Compliant",
+    "ml": "പാലിക്കുന്നില്ല"
+  },
+  "page.compliance.pending": {
+    "en": "Pending Review",
+    "ml": "അവലോകനം തീർപ്പാക്കാത്തത്"
+  },
+  "page.analytics.title": {
+    "en": "Analytics & Insights",
+    "ml": "വിശകലനവും ഉൾക്കാഴ്ചകളും"
+  },
+  "page.analytics.documentTrends": {
+    "en": "Document Trends",
+    "ml": "രേഖ പ്രവണതകൾ"
+  },
+  "page.analytics.processingStats": {
+    "en": "Processing Statistics",
+    "ml": "പ്രോസസ്സിംഗ് സ്ഥിതിവിവരക്കണക്കുകൾ"
+  },
+  "page.analytics.departmentBreakdown": {
+    "en": "Department Breakdown",
+    "ml": "വകുപ്പ് വിവരണം"
+  },
+  "page.analytics.timeRange": {
+    "en": "Time Range",
+    "ml": "സമയ പരിധി"
+  },
+  "page.users.title": {
+    "en": "User Management",
+    "ml": "ഉപയോക്തൃ മാനേജ്‌മെന്റ്"
+  },
+  "page.users.allUsers": {
+    "en": "All Users",
+    "ml": "എല്ലാ ഉപയോക്താക്കളും"
+  },
+  "page.users.addUser": {
+    "en": "Add User",
+    "ml": "ഉപയോക്താവിനെ ചേർക്കുക"
+  },
+  "page.users.role": {
+    "en": "Role",
+    "ml": "പങ്ക്"
+  },
+  "page.users.status": {
+    "en": "Status",
+    "ml": "നില"
+  },
+  "page.users.active": {
+    "en": "Active",
+    "ml": "സജീവം"
+  },
+  "page.users.inactive": {
+    "en": "Inactive",
+    "ml": "നിഷ്ക്രിയം"
+  },
+  "page.settings.title": {
+    "en": "Settings",
+    "ml": "ക്രമീകരണങ്ങൾ"
+  },
+  "page.settings.general": {
+    "en": "General Settings",
+    "ml": "പൊതു ക്രമീകരണങ്ങൾ"
+  },
+  "page.settings.notifications": {
+    "en": "Notifications",
+    "ml": "അറിയിപ്പുകൾ"
+  },
+  "page.settings.security": {
+    "en": "Security",
+    "ml": "സുരക്ഷ"
+  },
+  "page.settings.preferences": {
+    "en": "Preferences",
+    "ml": "മുൻഗണനകൾ"
+  },
+  "status.uploading": {
+    "en": "Uploading",
+    "ml": "അപ്‌ലോഡ് ചെയ്യുന്നു"
+  },
+  "status.processing": {
+    "en": "Processing",
+    "ml": "പ്രോസസ്സിംഗ്"
+  },
+  "status.completed": {
+    "en": "Completed",
+    "ml": "പൂർത്തിയായി"
+  },
+  "status.failed": {
+    "en": "Failed",
+    "ml": "പരാജയപ്പെട്ടു"
+  },
+  "action.view": {
+    "en": "View",
+    "ml": "കാണുക"
+  },
+  "action.edit": {
+    "en": "Edit",
+    "ml": "എഡിറ്റ് ചെയ്യുക"
+  },
+  "action.delete": {
+    "en": "Delete",
+    "ml": "ഇല്ലാതാക്കുക"
+  },
+  "action.download": {
+    "en": "Download",
+    "ml": "ഡൗൺലോഡ്"
+  },
+  "action.share": {
+    "en": "Share",
+    "ml": "പങ്കിടുക"
+  },
+  "action.export": {
+    "en": "Export",
+    "ml": "കയറ്റുമതി"
+  },
+  "dashboard.activity": {
+    "en": "Activity",
+    "ml": "പ്രവർത്തനം"
+  },
+  "dashboard.compliance": {
+    "en": "Compliance",
+    "ml": "പാലിക്കൽ"
+  },
+  "tab.overview": {
+    "en": "Overview",
+    "ml": "അവലോകനം"
+  },
+  "tab.compliance": {
+    "en": "Compliance",
+    "ml": "പാലിക്കൽ"
+  },
+  "tab.activity": {
+    "en": "Activity",
+    "ml": "പ്രവർത്തനം"
+  },
+  "tab.performance": {
+    "en": "Performance",
+    "ml": "പ്രവർത്തനം"
+  },
+  "tab.departments": {
+    "en": "Departments",
+    "ml": "വിഭാഗങ്ങൾ"
+  },
+  "tab.users": {
+    "en": "Users",
+    "ml": "ഉപയോക്താക്കൾ"
+  },
+  "tab.predictions": {
+    "en": "Predictions",
+    "ml": "പ്രവചനങ്ങൾ"
+  },
+  "upload.uploadFiles": {
+    "en": "Upload Files",
+    "ml": "ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "upload.batchProcessing": {
+    "en": "Batch Processing",
+    "ml": "ബാച്ച് പ്രോസസ്സിംഗ്"
+  },
+  "upload.uploadSettings": {
+    "en": "Upload Settings",
+    "ml": "അപ്‌ലോഡ് ക്രമീകരണങ്ങൾ"
+  }
+  ,
+  "dashboard.liveUpdates": {
+    "en": "Live Updates",
+    "ml": "തത്സമയ അപ്‌ഡേറ്റുകൾ"
+  },
+  "dashboard.recentlyProcessed": {
+    "en": "recently processed",
+    "ml": "അടുത്തിടെ പ്രോസസ് ചെയ്തു"
+  },
+  "dashboard.documentsPending": {
+    "en": "Documents pending",
+    "ml": "ഡോക്യുമെന്റുകൾ പായ്ക്കപ്പെട്ടിട്ടില്ല"
+  },
+  "dashboard.uploadTrends": {
+    "en": "Document Upload Trends",
+    "ml": "ഡോക്യുമെന്റ് അപ്‌ലോഡ് ട്രെൻഡുകൾ"
+  },
+  "dashboard.processingVolume": {
+    "en": "Monthly document processing volume",
+    "ml": "പ്രതിമാസ ഡോക്യുമെന്റ് പ്രോസസ്സിംഗ് വോളിയം"
+  },
+  "dashboard.last6Months": {
+    "en": "Last 6 months",
+    "ml": "കഴിഞ്ഞ 6 മാസം"
+  },
+  "dashboard.categoryDistribution": {
+    "en": "Category Distribution",
+    "ml": "വിഭാഗം വിതരണം"
+  },
+  "dashboard.documentsByCategory": {
+    "en": "Documents by category",
+    "ml": "വിഭാഗം അനുസരിച്ച് ഡോക്യുമെന്റുകൾ"
+  },
+  "dashboard.priorityAlerts": {
+    "en": "Priority Alerts",
+    "ml": "മുൻഗണന അലേർട്ടുകൾ"
+  },
+  "dashboard.highPriorityDocs": {
+    "en": "High priority documents requiring attention",
+    "ml": "ശ്രദ്ധ ആവശ്യമുള്ള ഉയർന്ന മുൻഗണനാ ഡോക്യുമെന്റുകൾ"
+  },
+  "dashboard.viewAll": {
+    "en": "View All",
+    "ml": "എല്ലാം കാണുക"
+  },
+  "dashboard.priorityScore": {
+    "en": "Priority Score",
+    "ml": "മുൻഗണന സ്കോർ"
+  },
+  "dashboard.urgent": {
+    "en": "Urgent",
+    "ml": "അടിയന്തര"
+  },
+  "dashboard.recentAlerts": {
+    "en": "Recent Alerts",
+    "ml": "അടുത്തിടെയുള്ള അലേർട്ടുകൾ"
+  },
+  "dashboard.systemNotifications": {
+    "en": "System notifications and warnings",
+    "ml": "സിസ്റ്റം അറിയിപ്പുകളും മുന്നറിയിപ്പുകളും"
+  },
+  "dashboard.requireReview": {
+    "en": "documents require immediate review",
+    "ml": "ഡോക്യുമെന്റുകൾക്ക് ഉടനടി അവലോകനം ആവശ്യമാണ്"
+  },
+  "dashboard.minAgo": {
+    "en": "min ago",
+    "ml": "മിനിറ്റ് മുമ്പ്"
+  },
+  "dashboard.hourAgo": {
+    "en": "hour ago",
+    "ml": "മണിക്കൂർ മുമ്പ്"
+  },
+  "dashboard.backupCompleted": {
+    "en": "Backup completed successfully",
+    "ml": "ബാക്കപ്പ് വിജയകരമായി പൂർത്തിയായി"
+  },
+  "dashboard.scheduledMaintenance": {
+    "en": "Scheduled maintenance in",
+    "ml": "ഷെഡ്യൂൾ ചെയ്ത അറ്റകുറ്റപ്പണി"
+  },
+  "dashboard.hours": {
+    "en": "hours",
+    "ml": "മണിക്കൂറുകൾ"
+  },
+  "dashboard.latestDocuments": {
+    "en": "Latest documents processed by the system",
+    "ml": "സിസ്റ്റം പ്രോസസ്സ് ചെയ്ത ഏറ്റവും പുതിയ ഡോക്യുമെന്റുകൾ"
+  },
+  "dashboard.unknown": {
+    "en": "Unknown",
+    "ml": "അജ്ഞാതം"
+  },
+  "dashboard.requiresAttention": {
+    "en": "Requires attention",
+    "ml": "ശ്രദ്ധ ആവശ്യമാണ്"
+  },
+  "dashboard.fromYesterday": {
+    "en": "from yesterday",
+    "ml": "ഇന്നലെയുമായി താരതമ്യം ചെയ്യുമ്പോൾ"
+  },
+  "dashboard.loadFailed": {
+    "en": "Failed to load dashboard data",
+    "ml": "ഡാഷ്‌ബോർഡ് ഡാറ്റ ലോഡ് ചെയ്യുന്നത് പരാജയപ്പെട്ടു"
+  },
+  "compliance.overallCompliance": {
+    "en": "Overall Compliance",
+    "ml": "മൊത്തം പാലിക്കൽ"
+  },
+  "compliance.documentsReviewed": {
+    "en": "Documents Reviewed",
+    "ml": "രേഖകൾ അവലോകനം ചെയ്തു"
+  },
+  "compliance.pendingReviews": {
+    "en": "Pending Reviews",
+    "ml": "അവലോകനം തീർപ്പാക്കാത്തവ"
+  },
+  "compliance.criticalIssues": {
+    "en": "Critical Issues",
+    "ml": "ഗുരുതരമായ പ്രശ്നങ്ങൾ"
+  },
+  "compliance.exportReport": {
+    "en": "Export Report",
+    "ml": "റിപ്പോർട്ട് എക്‌സ്‌പോർട്ട് ചെയ്യുക"
+  },
+  "analytics.avgProcessingTime": {
+    "en": "Avg Processing Time",
+    "ml": "ശരാശരി പ്രോസസ്സിംഗ് സമയം"
+  },
+  "analytics.successRate": {
+    "en": "Success Rate",
+    "ml": "വിജയ നിരക്ക്"
+  },
+  "analytics.totalDocuments": {
+    "en": "Total Documents",
+    "ml": "മൊത്തം രേഖകൾ"
+  },
+  "analytics.activeCategories": {
+    "en": "Active Categories",
+    "ml": "സജീവ വിഭാഗങ്ങൾ"
+  },
+  "analytics.loadFailed": {
+    "en": "Failed to load analytics",
+    "ml": "അനലിറ്റിക്സ് ലോഡ് ചെയ്യുന്നത് പരാജയപ്പെട്ടു"
+  },
+  "users.addUser": {
+    "en": "Add New User",
+    "ml": "പുതിയ ഉപയോക്താവിനെ ചേർക്കുക"
+  },
+  "users.name": {
+    "en": "Name",
+    "ml": "പേര്"
+  },
+  "users.email": {
+    "en": "Email",
+    "ml": "ഇമെയിൽ"
+  },
+  "users.lastLogin": {
+    "en": "Last Login",
+    "ml": "അവസാന ലോഗിൻ"
+  },
+  "users.actions": {
+    "en": "Actions",
+    "ml": "പ്രവർത്തനങ്ങൾ"
+  },
+  "settings.general": {
+    "en": "General",
+    "ml": "പൊതു"
+  },
+  "settings.fileProcessing": {
+    "en": "File Processing",
+    "ml": "ഫയൽ പ്രോസസ്സിംഗ്"
+  },
+  "settings.aiSettings": {
+    "en": "AI & ML Settings",
+    "ml": "AI & ML ക്രമീകരണങ്ങൾ"
+  },
+  "settings.organizationName": {
+    "en": "Organization Name",
+    "ml": "സംഘടനയുടെ പേര്"
+  },
+  "settings.timezone": {
+    "en": "Timezone",
+    "ml": "സമയ മേഖല"
+  },
+  "common.of": {
+    "en": "of",
+    "ml": "ഇതിൽ"
+  },
+    "common.per": {
+    "en": "per",
+    "ml": "ഓരോ"
+  },
+  "search.findDocuments": {
+    "en": "Find and manage your documents efficiently",
+    "ml": "നിങ്ങളുടെ രേഖകൾ കാര്യക്ഷമമായി കണ്ടെത്തുകയും കൈകാര്യം ചെയ്യുകയും ചെയ്യുക"
+  },
+  "search.exportResults": {
+    "en": "Export Results",
+    "ml": "ഫലങ്ങൾ എക്സ്പോർട്ട് ചെയ്യുക"
+  },
+  "search.advancedFilter": {
+    "en": "Advanced Filter",
+    "ml": "അഡ്വാൻസ്ഡ് ഫിൽട്ടർ"
+  },
+  "search.category": {
+    "en": "Category",
+    "ml": "വിഭാഗം"
+  },
+  "search.fileType": {
+    "en": "File Type",
+    "ml": "ഫയൽ തരം"
+  },
+  "search.uploadDate": {
+    "en": "Upload Date",
+    "ml": "അപ്‌ലോഡ് തീയതി"
+  },
+  "search.selectRange": {
+    "en": "Select range",
+    "ml": "പരിധി തിരഞ്ഞെടുക്കുക"
+  },
+  "search.today": {
+    "en": "Today",
+    "ml": "ഇന്ന്"
+  },
+  "search.thisWeek": {
+    "en": "This Week",
+    "ml": "ഈ ആഴ്ച"
+  },
+  "search.thisMonth": {
+    "en": "This Month",
+    "ml": "ഈ മാസം"
+  },
+  "search.thisQuarter": {
+    "en": "This Quarter",
+    "ml": "ഈ പാദം"
+  },
+  "search.thisYear": {
+    "en": "This Year",
+    "ml": "ഈ വർഷം"
+  },
+  "search.quickStats": {
+    "en": "Quick Stats",
+    "ml": "ദ്രുത സ്ഥിതിവിവരക്കണക്കുകൾ"
+  },
+  "search.totalDocuments": {
+    "en": "Total Documents",
+    "ml": "മൊത്തം രേഖകൾ"
+  },
+  "search.currentResults": {
+    "en": "Current Results",
+    "ml": "നിലവിലെ ഫലങ്ങൾ"
+  },
+  "search.searchPlaceholder": {
+    "en": "Search documents by title, category, or content...",
+    "ml": "ശീർഷകം, വിഭാഗം അല്ലെങ്കിൽ ഉള്ളടക്കം ഉപയോഗിച്ച് രേഖകൾ തിരയുക..."
+  },
+  "search.sortBy": {
+    "en": "Sort by",
+    "ml": "അടുക്കുക"
+  },
+  "search.gridView": {
+    "en": "Grid View",
+    "ml": "ഗ്രിഡ് കാഴ്ച"
+  },
+  "search.listView": {
+    "en": "List View",
+    "ml": "ലിസ്റ്റ് കാഴ്ച"
+  },
+  "search.showing": {
+    "en": "Showing",
+    "ml": "കാണിക്കുന്നു"
+  },
+  "search.documents": {
+    "en": "documents",
+    "ml": "രേഖകൾ"
+  },
+  "search.noDocuments": {
+    "en": "No documents found",
+    "ml": "രേഖകളൊന്നും കണ്ടെത്തിയില്ല"
+  },
+  "search.tryDifferent": {
+    "en": "Try different keywords or check your spelling",
+    "ml": "വ്യത്യസ്ത കീവേഡുകൾ പരീക്ഷിക്കുക അല്ലെങ്കിൽ അക്ഷരവിന്യാസം പരിശോധിക്കുക"
+  },
+  "search.uploadToStart": {
+    "en": "Upload some documents to get started",
+    "ml": "ആരംഭിക്കുന്നതിന് ചില രേഖകൾ അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "search.highPriority": {
+    "en": "High Priority",
+    "ml": "ഉയർന്ന മുൻഗണന"
+  },
+  "search.untitledDocument": {
+    "en": "Untitled Document",
+    "ml": "പേരില്ലാത്ത രേഖ"
+  },
+  "search.searchFailed": {
+    "en": "Search failed",
+    "ml": "തിരയൽ പരാജയപ്പെട്ടു"
+  },
+  "search.checkConnection": {
+    "en": "Please check your connection and try again",
+    "ml": "നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക"
+  },
+  "search.semanticCompleted": {
+    "en": "Semantic search completed",
+    "ml": "സെമാന്റിക് തിരയൽ പൂർത്തിയായി"
+  },
+  "search.foundDocuments": {
+    "en": "Found {count} relevant documents",
+    "ml": "{count} പ്രസക്തമായ രേഖകൾ കണ്ടെത്തി"
+  },
+  "search.page": {
+    "en": "Page",
+    "ml": "പേജ്"
+  },
+  "common.general": {
+    "en": "General",
+    "ml": "പൊതു"
+  },
+  "upload.clearAll": {
+    "en": "Clear All",
+    "ml": "എല്ലാം നീക്കുക"
+  },
+  "upload.processingQueue": {
+    "en": "Processing Queue",
+    "ml": "പ്രോസസ്സിംഗ് ക്യൂ"
+  },
+  "upload.filesProcessed": {
+    "en": "files processed",
+    "ml": "ഫയലുകൾ പ്രോസസ് ചെയ്തു"
+  },
+  "upload.processing": {
+    "en": "processing",
+    "ml": "പ്രോസസ്സിംഗ്"
+  },
+  "upload.completed": {
+    "en": "completed",
+    "ml": "പൂർത്തിയായി"
+  },
+  "upload.errors": {
+    "en": "errors",
+    "ml": "പിശകുകൾ"
+  },
+  "upload.supportedFormats": {
+    "en": "Supported formats",
+    "ml": "പിന്തുണയ്ക്കുന്ന ഫോർമാറ്റുകൾ"
+  },
+  "upload.maxFileSize": {
+    "en": "Maximum file size",
+    "ml": "പരമാവധി ഫയൽ വലുപ്പം"
+  },
+  "upload.applyBatchSettings": {
+    "en": "Apply Batch Settings",
+    "ml": "ബാച്ച് ക്രമീകരണങ്ങൾ പ്രയോഗിക്കുക"
+  },
+  "upload.batch.title": {
+    "en": "Batch Processing Configuration",
+    "ml": "ബാച്ച് പ്രോസസ്സിംഗ് കോൺഫിഗറേഷൻ"
+  },
+  "upload.batch.description": {
+    "en": "Set default properties for batch document uploads",
+    "ml": "ബാച്ച് ഡോക്യുമെന്റ് അപ്‌ലോഡുകൾക്കുള്ള ഡീഫോൾട്ട് ഗുണങ്ങൾ സജ്ജമാക്കുക"
+  },
+  "upload.settings.title": {
+    "en": "Upload & Processing Settings",
+    "ml": "അപ്‌ലോഡ് & പ്രോസസ്സിംഗ് ക്രമീകരണങ്ങൾ"
+  },
+  "upload.settings.description": {
+    "en": "Configure system-wide document processing preferences",
+    "ml": "സിസ്റ്റം-വ്യാപകമായ ഡോക്യുമെന്റ് പ്രോസസ്സിംഗ് മുൻഗണനകൾ ക്രമീകരിക്കുക"
+  },
+  "common.saveSettings": {
+    "en": "Save Settings",
+    "ml": "ക്രമീകരണങ്ങൾ സംരക്ഷിക്കുക"
+  },
+  "upload.viewResults": {
+    "en": "View Results",
+    "ml": "ഫലങ്ങൾ കാണുക"
+  },
+  "upload.copied": {
+    "en": "Copied to clipboard",
+    "ml": "ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി"
+  },
+  "upload.copiedDesc": {
+    "en": "Text has been copied successfully.",
+    "ml": "ടെക്സ്റ്റ് വിജയകരമായി പകർത്തി."
+  },
+  "upload.changesSaved": {
+    "en": "Changes saved",
+    "ml": "മാറ്റങ്ങൾ സംരക്ഷിച്ചു"
+  },
+  "upload.changesSavedDesc": {
+    "en": "OCR results have been updated.",
+    "ml": "OCR ഫലം അപ്‌ഡേറ്റ് ചെയ്തു."
+  },
+  "upload.filesUploading": {
+    "en": "Files uploading",
+    "ml": "ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യുന്നു"
+  },
+  "upload.filesAdded": {
+    "en": "file(s) added to upload queue.",
+    "ml": "ഫയലുകൾ അപ്‌ലോഡ് ക്യൂവിൽ ചേർത്തു."
+  },
+  "upload.uploadFailed": {
+    "en": "Upload failed",
+    "ml": "അപ്‌ലോഡ് പരാജയപ്പെട്ടു"
+  },
+  "upload.fileRemoved": {
+    "en": "File removed",
+    "ml": "ഫയൽ നീക്കി"
+  },
+  "upload.fileRemovedDesc": {
+    "en": "File has been removed from the upload queue.",
+    "ml": "ഫയൽ അപ്‌ലോഡ് ക്യൂയിൽ നിന്ന് നീക്കി."
+  },
+  "upload.allFilesCleared": {
+    "en": "All files cleared",
+    "ml": "എല്ലാ ഫയലുകളും നീക്കി"
+  },
+  "upload.queueCleared": {
+    "en": "Upload queue has been cleared.",
+    "ml": "അപ്‌ലോഡ് ക്യൂ നീക്കി."
+  }
+}

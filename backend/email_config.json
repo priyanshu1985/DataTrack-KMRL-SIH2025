@@ -1,0 +1,27 @@
+{
+  "smtp": {
+    "server": "smtp.gmail.com",
+    "port": 587,
+    "use_tls": true
+  },
+  "gmail_credentials": {
+    "email": "your-email@gmail.com",
+    "app_password": "your-16-char-app-password"
+  },
+  "recipients": {
+    "admin": [
+      "admin@kmrl.org",
+      "datatrack-admin@kmrl.org"
+    ],
+    "staff": [
+      "operations@kmrl.org",
+      "engineering@kmrl.org",
+      "safety@kmrl.org"
+    ]
+  },
+  "settings": {
+    "timeout": 30,
+    "retry_attempts": 3,
+    "batch_size": 10
+  }
+}

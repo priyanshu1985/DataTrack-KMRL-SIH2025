@@ -1,0 +1,9 @@
+<step title="Incoming Request" date="2025-12-04T20:50:21.733" instance="b131c1" url="/api/deployments/latest" method="GET" type="request" pid="770,1,18" Accept="*/*" Host="datatrack-api-sih2025.scm.azurewebsites.net" User-Agent="AZURECLI/2.80.0 (MSI)" Accept-Encoding="gzip, deflate" Authorization="Bea..." x-ms-client-request-id="bb847574-d152-11f0-bf56-dcf5058c969a" X-ARR-LOG-ID="bb847574-d152-11f0-bf56-dcf5058c969a" CLIENT-IP="106.213.84.100:2309" X-SITE-DEPLOYMENT-ID="datatrack-api-sih2025" WAS-DEFAULT-HOSTNAME="datatrack-api-sih2025.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/deployments/latest" X-Client-IP="106.213.84.100" X-Client-Port="2309" >
+  <step title="Cleanup Xml Logs" date="2025-12-04T20:50:21.735" /><!-- duration: 18ms -->
+  <step title="DeploymentService.GetResult" date="2025-12-04T20:50:21.784" >
+    <step title="DeploymentService.GetLatestDeployment" date="2025-12-04T20:50:21.785" >
+      <step title="DeploymentManager.GetResults" date="2025-12-04T20:50:21.793" /><!-- duration: 414ms -->
+    </step><!-- duration: 440ms -->
+  </step><!-- duration: 444ms -->
+  <step title="Outgoing response" date="2025-12-04T20:50:22.286" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 2ms -->
+</step><!-- duration: 602ms -->

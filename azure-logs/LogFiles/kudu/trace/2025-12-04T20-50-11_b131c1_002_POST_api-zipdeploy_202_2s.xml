@@ -1,0 +1,17 @@
+<step title="Incoming Request" date="2025-12-04T20:50:11.343" instance="b131c1" url="/api/zipdeploy?isAsync=true" method="POST" type="request" pid="770,1,7" Accept="*/*" Host="datatrack-api-sih2025.scm.azurewebsites.net" User-Agent="AZURECLI/2.80.0 (MSI)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Content-Length="1580853" x-ms-client-request-id="bb847574-d152-11f0-bf56-dcf5058c969a" x-ms-artifact-checksum="c4164251946f85aec66e85ec94f2646bc906a86d1302650de61a01593d40f677" X-ARR-LOG-ID="bb847574-d152-11f0-bf56-dcf5058c969a" CLIENT-IP="106.213.84.100:12854" X-SITE-DEPLOYMENT-ID="datatrack-api-sih2025" WAS-DEFAULT-HOSTNAME="datatrack-api-sih2025.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/zipdeploy?isAsync=true" X-Client-IP="106.213.84.100" X-Client-Port="12854" >
+  <step title="ZipPushDeploy" date="2025-12-04T20:50:12.862" >
+    <step title="ZipDeploy. Extract zip." date="2025-12-04T20:50:12.971" /><!-- duration: 31ms -->
+    <step title="None repository commit" date="2025-12-04T20:50:13.063" >
+      <step title="Commit id: 765bbfab-c1d6-4894-8032-50451741badd" date="2025-12-04T20:50:13.073" Message="N/A" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 10ms -->
+    </step><!-- duration: 31ms -->
+    <step title="Starting PushDeployAsync" date="2025-12-04T20:50:13.103" /><!-- duration: 1ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/349b266d-72a9-419b-9441-131189b9c496.zip" date="2025-12-04T20:50:13.116" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/349b266d-72a9-419b-9441-131189b9c496.zip" date="2025-12-04T20:50:13.122" /><!-- duration: 3ms -->
+    </step><!-- duration: 137ms -->
+    <step title="Start deployment in the background" date="2025-12-04T20:50:13.258" >
+      <step title="Acquiring Deployment Lock" date="2025-12-04T20:50:13.286" /><!-- duration: 16ms -->
+      <step title="Acquired Deployment Lock" date="2025-12-04T20:50:13.342" /><!-- duration: 2ms -->
+    </step><!-- duration: 153ms -->
+  </step><!-- duration: 558ms -->
+  <step title="Outgoing response" date="2025-12-04T20:50:13.448" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 2ms -->
+</step><!-- duration: 2108ms -->

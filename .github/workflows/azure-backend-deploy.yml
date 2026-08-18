@@ -1,0 +1,58 @@
+name: Deploy Backend to Azure App Service
+
+on:
+  push:
+    branches: 
+      - main
+      - fix/database
+    paths:
+      - 'backend/**'
+      - '.github/workflows/azure-backend-deploy.yml'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 🔄 Checkout code
+      uses: actions/checkout@v4
+    
+    - name: 🐍 Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+        cache-dependency-path: 'backend/requirements.txt'
+    
+    - name: 📦 Install dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: ✅ Verify dependencies
+      run: |
+        cd backend
+        pip list
+        python -c "import fastapi; import uvicorn; import gunicorn; print('✅ All core dependencies installed')"
+    
+    - name: 🧪 Run basic tests (optional)
+      run: |
+        cd backend
+        # Add your test commands here if you have tests
+        # pytest tests/ || echo "⚠️ No tests found or tests failed"
+        echo "✅ Tests skipped (uncomment to run)"
+    
+    - name: 🚀 Deploy to Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'datatrack-backend-api'  # Change to your Azure app name
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ./backend
+    
+    - name: 🎉 Deployment complete
+      run: |
+        echo "✅ Backend deployed successfully!"
+        echo "🌐 API URL: https://datatrack-backend-api.azurewebsites.net"
+        echo "📚 Docs: https://datatrack-backend-api.azurewebsites.net/docs"

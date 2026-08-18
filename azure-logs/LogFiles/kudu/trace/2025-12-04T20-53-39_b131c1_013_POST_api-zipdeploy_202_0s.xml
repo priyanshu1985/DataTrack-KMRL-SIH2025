@@ -1,0 +1,15 @@
+<step title="Incoming Request" date="2025-12-04T20:53:39.477" instance="b131c1" url="/api/zipdeploy?isAsync=true" method="POST" type="request" pid="770,1,16" Accept="*/*" Host="datatrack-api-sih2025.scm.azurewebsites.net" User-Agent="AZURECLI/2.80.0 (MSI)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Content-Length="1582955" x-ms-client-request-id="47454192-d153-11f0-99ec-dcf5058c969a" x-ms-artifact-checksum="6421ccc0c308f1e85f164c89394f565ecd253ad4d5cffd46e209808917ecbc2f" X-ARR-LOG-ID="47454192-d153-11f0-99ec-dcf5058c969a" CLIENT-IP="106.213.84.100:19083" X-SITE-DEPLOYMENT-ID="datatrack-api-sih2025" WAS-DEFAULT-HOSTNAME="datatrack-api-sih2025.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/zipdeploy?isAsync=true" X-Client-IP="106.213.84.100" X-Client-Port="19083" >
+  <step title="Cleanup Xml Logs" date="2025-12-04T20:53:39.479" /><!-- duration: 9ms -->
+  <step title="ZipPushDeploy" date="2025-12-04T20:53:39.497" >
+    <step title="ZipDeploy. Extract zip." date="2025-12-04T20:53:39.500" /><!-- duration: 1ms -->
+    <step title="Starting PushDeployAsync" date="2025-12-04T20:53:39.504" /><!-- duration: 2ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/fa618a8e-a4ea-4089-9139-f0f8cd657950.zip" date="2025-12-04T20:53:39.517" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/fa618a8e-a4ea-4089-9139-f0f8cd657950.zip" date="2025-12-04T20:53:39.521" /><!-- duration: 1ms -->
+    </step><!-- duration: 71ms -->
+    <step title="Start deployment in the background" date="2025-12-04T20:53:39.592" >
+      <step title="Acquiring Deployment Lock" date="2025-12-04T20:53:39.598" /><!-- duration: 1ms -->
+      <step title="Acquired Deployment Lock" date="2025-12-04T20:53:39.636" /><!-- duration: 1ms -->
+    </step><!-- duration: 93ms -->
+  </step><!-- duration: 192ms -->
+  <step title="Outgoing response" date="2025-12-04T20:53:39.691" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 1ms -->
+</step><!-- duration: 216ms -->

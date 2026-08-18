@@ -1,0 +1,10 @@
+FINANCIAL APPROVAL REQUEST
+
+Budget Code: FY2025-Q4-INFRA
+Amount: ₹25,00,000
+Department: Infrastructure Development
+Priority: HIGH
+
+Approval required for platform renovation project.
+
+Contact: finance.manager@kmrl.gov.in

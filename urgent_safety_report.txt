@@ -1,0 +1,13 @@
+URGENT SAFETY INSPECTION REPORT
+
+Date: 2025-12-09
+Department: Safety & Quality Assurance
+Priority: CRITICAL
+
+EMERGENCY BRAKE SYSTEM FAILURE DETECTED
+- Location: Metro Line 1, Station 5
+- Risk Level: HIGH
+- Immediate Action Required
+- Deadline: Within 24 hours
+
+Contact: safety@kmrl.gov.in

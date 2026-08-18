@@ -1,0 +1,14 @@
+**CRITICAL SAFETY INCIDENT REPORT**
+
+SEVERITY: CRITICAL
+PRIORITY: 10/10
+
+EMERGENCY SIGNAL FAILURE - IMMEDIATE ACTION REQUIRED
+
+Multiple signal systems offline at Junction 3.
+All train operations suspended.
+Emergency protocols activated.
+
+This requires IMMEDIATE Managing Director attention.
+
+Contact: md@kmrl.gov.in

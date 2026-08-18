@@ -1,0 +1,10 @@
+Email: admin@kmrl.gov.in          | Password: Demo@123 | Role: admin
+Email: md@kmrl.gov.in              | Password: Demo@123 | Role: manager
+Email: engg.manager@kmrl.gov.in    | Password: Demo@123 | Role: manager
+Email: safety@kmrl.gov.in          | Password: Demo@123 | Role: officer
+Email: finance.manager@kmrl.gov.in | Password: Demo@123 | Role: manager
+Email: ops.staff@kmrl.gov.in       | Password: Demo@123 | Role: staff
+Email: maint.staff@kmrl.gov.in     | Password: Demo@123 | Role: staff
+Email: hr@kmrl.gov.in              | Password: Demo@123 | Role: officer
+Email: legal@kmrl.gov.in           | Password: Demo@123 | Role: officer
+Email: viewer@kmrl.gov.in          | Password: Demo@123 | Role: viewer

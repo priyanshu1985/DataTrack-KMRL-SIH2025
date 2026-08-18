@@ -1,0 +1,47 @@
+# ==============================================
+# DATATRACK FRONTEND - CLIENT ENVIRONMENT
+# ==============================================
+# Client-safe variables (exposed to browser)
+
+# ==============================================
+# SUPABASE (Client - Anonymous Key Only)
+# ==============================================
+# ⚠️ SECURITY WARNING: NEVER expose SERVICE_ROLE_KEY in frontend!
+# Frontend must ONLY use ANON_KEY (respects RLS policies)
+# SERVICE_ROLE_KEY bypasses RLS and must ONLY be used server-side
+
+NEXT_PUBLIC_SUPABASE_URL=https://extfyifanxhdjhwnehep.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4dGZ5aWZhbnhoZGpod25laGVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MjMzNTksImV4cCI6MjA4MDA5OTM1OX0.9xUJrJD_zVmjcjTTMQe7k0cPllnFsv_NKluFWyS3RRM
+
+# ❌ REMOVED: NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY (SECURITY RISK)
+# Service role key must NEVER be exposed to browser
+# Backend uses this from backend/.env file only
+
+# ❌ REMOVED: NEXT_PUBLIC_DATABASE_URL (SECURITY RISK)
+# Direct database URLs must NEVER be exposed to browser
+# Use Supabase client libraries only
+
+# ==============================================
+# API ENDPOINTS
+# ==============================================
+NEXT_PUBLIC_API_URL=http://localhost:8001
+NEXT_PUBLIC_AI_SERVICE_URL=http://localhost:8001
+
+# ==============================================
+# UPLOAD SETTINGS (Client)
+# ==============================================
+NEXT_PUBLIC_MAX_FILE_SIZE=52428800
+NEXT_PUBLIC_ALLOWED_FILE_TYPES=.pdf,.doc,.docx,.txt,.png,.jpg,.jpeg
+
+# ==============================================
+# FEATURE FLAGS
+# ==============================================
+NEXT_PUBLIC_ENABLE_ANALYTICS=true
+NEXT_PUBLIC_ENABLE_REAL_TIME=true
+NEXT_PUBLIC_ENABLE_OFFLINE_MODE=false
+
+# ==============================================
+# DEBUG (Development Only)
+# ==============================================
+NEXT_PUBLIC_DEBUG=true
+NEXT_PUBLIC_ENVIRONMENT=development
