@@ -67,8 +67,9 @@ class SSEConnection:
         try:
             self.queue.put_nowait(event)
             self.update_activity()
-            logger.info("📥 Event enqueued to connection %s (user=%s): type=%s",
-                       self.connection_id, self.user_id, event.get('type'))
+            if event.get('type') != 'ping':
+                logger.info("📥 Event enqueued to connection %s (user=%s): type=%s",
+                           self.connection_id, self.user_id, event.get('type'))
             return True
         except asyncio.QueueFull:
             logger.warning("SSE queue full for connection %s (user=%s). Dropping event.", self.connection_id, self.user_id)
@@ -255,18 +256,22 @@ async def create_sse_response(connection: SSEConnection, wait_timeout: float = D
             try:
                 while True:
                     try:
-                        # wait for next event with timeout; if timeout, yield a ping (keeping connection alive)
                         event = await asyncio.wait_for(connection.queue.get(), timeout=wait_timeout)
-                        logger.info("📤 Dequeued event from connection %s: type=%s",
-                                   connection.connection_id, event.get('type'))
+                        is_ping = event.get('type') == 'ping'
+                        if is_ping:
+                            logger.debug("📤 Dequeued ping for connection %s", connection.connection_id)
+                        else:
+                            logger.info("📤 Dequeued event from connection %s: type=%s",
+                                       connection.connection_id, event.get('type'))
                         try:
                             text = format_sse_event(event)
-                            logger.info("📡 Sending SSE event to client: type=%s, formatted_length=%d",
-                                       event.get('type'), len(text))
-                            logger.debug("📡 SSE event content: %s", text[:500])  # First 500 chars
+                            if not is_ping:
+                                logger.info("📡 Sending SSE event to client: type=%s, formatted_length=%d",
+                                           event.get('type'), len(text))
                             yield text.encode("utf-8")
                             sse_manager.metrics["events_sent"] += 1
-                            logger.info("✅ Event sent successfully: type=%s", event.get('type'))
+                            if not is_ping:
+                                logger.info("✅ Event sent successfully: type=%s", event.get('type'))
                         except Exception:
                             logger.exception("Failed to format/send SSE event for connection %s", connection.connection_id)
                     except asyncio.TimeoutError:

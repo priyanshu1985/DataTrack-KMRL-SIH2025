@@ -1,35 +1,33 @@
-version: '3.8'
+FROM python:3.11-slim
 
-services:
-  backend:  # Changed from ai-service
-    build:
-      context: ./backend  # Changed from ./ai-service
-      dockerfile: Dockerfile
-    ports:
-      - "8001:8001"
-    environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - REDIS_URL=redis://redis:6379/0
-    depends_on:
-      - redis
-    volumes:
-      - ./backend:/app  # Changed from ./ai-service:/app
+# Set working directory
+WORKDIR /app
 
-  frontend:
-    build:
-      context: ./client
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    depends_on:
-      - backend  # Changed from ai-service
+# Install system dependencies for pdf2image (poppler) and psycopg2
+RUN apt-get update && apt-get install -y \
+    gcc \
+    libpq-dev \
+    poppler-utils \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
-  server:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    depends_on:
-      - backend  # Changed from ai-service
-      - postgres
+# Copy requirements first (better layer caching)
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy the application source
+COPY . .
+
+# Expose the port the app runs on
+EXPOSE 8001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost:8001/health || exit 1
+
+# Run using gunicorn with uvicorn workers for production
+# Use uvicorn directly for development (simpler, with hot-reload)
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]

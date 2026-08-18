@@ -121,52 +121,72 @@ class VisionOCRService:
         quality_issues = []
         page_count = 1
 
-        # Handle PDF files specially - convert to images first
+        # Handle PDF files specially - extract native text first, fallback to rasterized OCR
         if file_type.lower() == "pdf":
-            logger.info("📑 PDF detected - converting to images for OCR")
+            # ⚡ Step 1: Fast direct text extraction if PDF has embedded digital text
             try:
-                images, page_count = await self._convert_pdf_to_images(image_data, fast_mode=fast_mode)
-                logger.info(f"   Converted PDF to {len(images)} page image(s)")
+                import fitz  # pymupdf
+                pdf_doc = fitz.open(stream=image_data, filetype="pdf")
+                page_count = len(pdf_doc)
+                pdf_text_parts = []
+                for p_idx in range(page_count):
+                    p_text = pdf_doc[p_idx].get_text()
+                    if p_text and p_text.strip():
+                        pdf_text_parts.append(f"--- Page {p_idx + 1} ---\n{p_text.strip()}")
+                
+                if pdf_text_parts and len("\n".join(pdf_text_parts).strip()) > 30:
+                    extracted_text = "\n\n".join(pdf_text_parts)
+                    confidence = 0.98
+                    logger.info(f"⚡ Fast PDF text extracted from {page_count} pages ({len(extracted_text)} chars)")
+            except Exception as pdf_extract_err:
+                logger.debug(f"Direct PDF text extraction failed: {pdf_extract_err}")
 
-                # Process pages in parallel for better performance
-                if self.ENABLE_PARALLEL_PAGES and len(images) > 1:
-                    all_text, confidence = await self._process_pages_parallel(
-                        images, language_hints, quality_issues, fast_mode
-                    )
-                else:
-                    # Sequential processing for single page or if parallel is disabled
-                    all_text = []
-                    for idx, (page_image, page_mime) in enumerate(images):
-                        logger.info(f"   Processing page {idx + 1}/{len(images)}...")
-                        try:
-                            page_text, page_conf = await self._process_single_image(
-                                page_image, page_mime, language_hints, quality_issues, fast_mode
-                            )
-                            if page_text:
-                                all_text.append(f"--- Page {idx + 1} ---\n{page_text}")
-                                confidence = max(confidence, page_conf) if confidence else page_conf
-                        except Exception as e:
-                            logger.warning(f"   Page {idx + 1} OCR failed: {e}")
-                            quality_issues.append(f"Page {idx + 1} OCR failed: {str(e)}")
+            # ⚡ Step 2: Fallback to page rasterization & Vision OCR if no digital text found
+            if not extracted_text:
+                logger.info("📑 Scanned/Image PDF detected - converting to images for OCR")
+                try:
+                    images, page_count = await self._convert_pdf_to_images(image_data, fast_mode=fast_mode)
+                    logger.info(f"   Converted PDF to {len(images)} page image(s)")
 
-                extracted_text = "\n\n".join(all_text) if isinstance(all_text, list) else all_text
-                if not extracted_text:
-                    # Fallback: try processing PDF directly with Gemini
-                    logger.info("   Page-by-page failed, trying direct PDF processing...")
+                    # Process pages in parallel for better performance
+                    if self.ENABLE_PARALLEL_PAGES and len(images) > 1:
+                        all_text, confidence = await self._process_pages_parallel(
+                            images, language_hints, quality_issues, fast_mode
+                        )
+                    else:
+                        # Sequential processing for single page or if parallel is disabled
+                        all_text = []
+                        for idx, (page_image, page_mime) in enumerate(images):
+                            logger.info(f"   Processing page {idx + 1}/{len(images)}...")
+                            try:
+                                page_text, page_conf = await self._process_single_image(
+                                    page_image, page_mime, language_hints, quality_issues, fast_mode
+                                )
+                                if page_text:
+                                    all_text.append(f"--- Page {idx + 1} ---\n{page_text}")
+                                    confidence = max(confidence, page_conf) if confidence else page_conf
+                            except Exception as e:
+                                logger.warning(f"   Page {idx + 1} OCR failed: {e}")
+                                quality_issues.append(f"Page {idx + 1} OCR failed: {str(e)}")
+
+                    extracted_text = "\n\n".join(all_text) if isinstance(all_text, list) else all_text
+                    if not extracted_text:
+                        # Fallback: try processing PDF directly with Gemini
+                        logger.info("   Page-by-page failed, trying direct PDF processing...")
+                        extracted_text, confidence = await self._gemini_vision_ocr(
+                            image_data=image_data,
+                            mime_type="application/pdf",
+                            language_hints=language_hints
+                        )
+                except Exception as e:
+                    logger.warning(f"PDF conversion failed: {e}, trying direct processing")
+                    quality_issues.append(f"PDF conversion failed: {str(e)}")
+                    # Try direct PDF processing with Gemini
                     extracted_text, confidence = await self._gemini_vision_ocr(
                         image_data=image_data,
                         mime_type="application/pdf",
                         language_hints=language_hints
                     )
-            except Exception as e:
-                logger.warning(f"PDF conversion failed: {e}, trying direct processing")
-                quality_issues.append(f"PDF conversion failed: {str(e)}")
-                # Try direct PDF processing with Gemini
-                extracted_text, confidence = await self._gemini_vision_ocr(
-                    image_data=image_data,
-                    mime_type="application/pdf",
-                    language_hints=language_hints
-                )
         else:
             # Regular image processing
             extracted_text, confidence = await self._process_single_image(

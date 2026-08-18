@@ -21,6 +21,9 @@ const LoginPage = () => {
   const { signIn } = useAuth();
   const router = useRouter();
 
+  // Derived state to determine if user has typed manual inputs
+  const hasManualInput = Boolean(credentials.email.trim() || credentials.password.trim());
+
   const validateEmail = (email: string): string => {
     if (!email) return "Email is required";
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

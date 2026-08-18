@@ -417,24 +417,34 @@ export const processingAPI = {
 // Analytics and stats
 export const analyticsAPI = {
   /**
-   * Get processing statistics (legacy endpoint)
+   * Get health status from backend
+   */
+  async getHealth() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`, {
+        method: 'GET'
+      });
+      if (!response.ok) {
+        return { success: false, status: 'degraded' };
+      }
+      return await response.json();
+    } catch (err) {
+      return { success: false, status: 'down' };
+    }
+  },
+
+  /**
+   * Get processing statistics
    */
   async getProcessingStats() {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
-
-    const response = await fetch(`${API_BASE_URL}/api/documents/stats/processing?user_id=${userId}`, {
-      method: 'GET',
-      headers
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: 'Failed to get stats' }));
-      throw new Error(error.detail || `HTTP ${response.status}`);
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`, {
+        method: 'GET'
+      });
+      return await response.json();
+    } catch {
+      return { success: false };
     }
-
-    return await response.json();
   },
 
   /**

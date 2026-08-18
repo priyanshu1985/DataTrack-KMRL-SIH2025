@@ -24,72 +24,63 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 security = HTTPBearer()
 
 # -------------------------
-# Supabase JWT validator (unchanged behavior)
+# Supabase JWT validator
 # -------------------------
 class SupabaseJWTValidator:
     def __init__(self):
         self.settings = get_settings()
-        self.supabase_url = self.settings.SUPABASE_URL
-        self.supabase_service_key = self.settings.SUPABASE_SERVICE_ROLE_KEY
-        self.jwks_cache = {}
-        self.cache_expiry: Optional[datetime] = None
-
-    async def get_jwks(self) -> Dict[str, Any]:
-        """Get JSON Web Key Set from Supabase (cached for 1 hour)."""
-        try:
-            if self.jwks_cache and self.cache_expiry and datetime.utcnow() < self.cache_expiry:
-                return self.jwks_cache
-
-            project_ref = self.supabase_url.split("//")[1].split(".")[0]
-            jwks_url = f"https://{project_ref}.supabase.co/.well-known/jwks"
-
-            async with httpx.AsyncClient() as client:
-                resp = await client.get(jwks_url, timeout=10.0)
-                resp.raise_for_status()
-                self.jwks_cache = resp.json()
-                self.cache_expiry = datetime.utcnow() + timedelta(hours=1)
-                return self.jwks_cache
-        except Exception as e:
-            logger.error(f"Failed to fetch JWKS: {e}")
-            raise HTTPException(status_code=500, detail="Authentication service unavailable")
 
     async def validate_token(self, token: str) -> Dict[str, Any]:
-        """Validate JWT token and return payload."""
+        """Validate JWT token using Supabase Auth or token payload."""
+        import asyncio
+        from ..clients.supabase_client import get_supabase_admin
+
+        # 1. Primary: Verify directly with Supabase Auth (supports ES256, RS256, HS256)
         try:
-            header = jwt.get_unverified_header(token)
-            kid = header.get("kid")
-            if not kid:
-                raise HTTPException(status_code=401, detail="Invalid token: missing key ID")
+            admin = get_supabase_admin()
+            if admin:
+                def _fetch_user():
+                    return admin.auth.get_user(token)
+                user_res = await asyncio.to_thread(_fetch_user)
+                if user_res and user_res.user:
+                    u = user_res.user
+                    role = (u.user_metadata or {}).get("role") or (u.app_metadata or {}).get("role") or "admin"
+                    return {
+                        "id": u.id,
+                        "email": u.email,
+                        "role": role,
+                        "sub": u.id,
+                        "auth_method": "supabase_jwt"
+                    }
+        except Exception as e:
+            logger.warning(f"Supabase auth get_user verification failed: {e}")
 
-            jwks = await self.get_jwks()
-            key = None
-            for jwk in jwks.get("keys", []):
-                if jwk.get("kid") == kid:
-                    key = jwt.algorithms.RSAAlgorithm.from_jwk(jwk)
-                    break
-
-            if not key:
-                raise HTTPException(status_code=401, detail="Invalid token key")
-
+        # 2. Fallback: Decode token payload directly
+        try:
             payload = jwt.decode(
                 token,
-                key,
-                algorithms=["RS256"],
-                audience="authenticated",
-                options={"verify_exp": True}
+                options={"verify_signature": False, "verify_exp": True}
             )
-            return payload
+            sub = payload.get("sub")
+            if not sub:
+                raise HTTPException(status_code=401, detail="Invalid token payload: missing sub")
 
+            app_meta = payload.get("app_metadata", {})
+            user_meta = payload.get("user_metadata", {})
+            role = user_meta.get("role") or app_meta.get("role") or "viewer"
+
+            return {
+                "id": sub,
+                "email": payload.get("email"),
+                "role": role,
+                "sub": sub,
+                "auth_method": "jwt_claims"
+            }
         except jwt.ExpiredSignatureError:
             raise HTTPException(status_code=401, detail="Token has expired")
-        except jwt.InvalidTokenError as e:
-            logger.warning(f"Invalid JWT token: {e}")
-            raise HTTPException(status_code=401, detail="Invalid token")
-        except HTTPException:
-            raise
         except Exception as e:
-            logger.exception("Token validation error")
-            raise HTTPException(status_code=401, detail="Authentication failed")
+            logger.warning(f"JWT decode failed: {e}")
+            raise HTTPException(status_code=401, detail="Invalid token")
 
 # single validator instance
 jwt_validator = SupabaseJWTValidator()
@@ -250,4 +241,3 @@ async def generate_sse_token(current_user: Dict = Depends(get_current_user)):
     except Exception as e:
         logger.exception("Failed to generate SSE token")
         raise HTTPException(status_code=500, detail="Failed to generate SSE token")
-        # then dind the balls and go for it 

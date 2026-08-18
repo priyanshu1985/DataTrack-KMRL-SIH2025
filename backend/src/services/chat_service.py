@@ -122,43 +122,42 @@ User Question: {user_message}
 
 Please provide a helpful answer based ONLY on the context above. Cite the document filename when possible."""
 
-            # 4. Generate response using Gemini
+            # 4. Generate response using Gemini with fallback
             logger.info("Generating LLM response")
-
-            llm_result = await self.gemini_client.generate_text(
-                prompt=user_prompt,
-                system_instruction=system_prompt,
-                temperature=0.2,  # Low temperature for factual responses
-                max_tokens=1000,
-                json_mode=False  # Get plain text response
-            )
-
-            # Extract text from result
-            assistant_response = llm_result.get("text", "").strip()
+            try:
+                llm_result = await self.gemini_client.generate_text(
+                    prompt=user_prompt,
+                    system_instruction=system_prompt,
+                    temperature=0.2,
+                    max_tokens=1000,
+                    json_mode=False
+                )
+                assistant_response = llm_result.get("text", "").strip()
+            except Exception as llm_err:
+                logger.warning(f"LLM generation encountered an issue: {llm_err}. Using retrieved document snippets.")
+                snippets = [f"• From **{d.get('filename', 'Document')}**:\n{d.get('snippet', d.get('text', ''))[:400]}" for d in top_3_documents]
+                assistant_response = f"Here is the relevant information retrieved from your KMRL documents:\n\n" + "\n\n".join(snippets)
 
             if not assistant_response:
-                assistant_response = "I apologize, but I couldn't generate a response. Please try again."
+                snippets = [f"• From **{d.get('filename', 'Document')}**:\n{d.get('snippet', d.get('text', ''))[:400]}" for d in top_3_documents]
+                assistant_response = f"Here is the relevant information retrieved from your KMRL documents:\n\n" + "\n\n".join(snippets)
 
-            # 5. Save conversation to database
-            document_ids = [doc["document_id"] for doc in top_3_documents]
-            conversation_id = await self._save_conversation(
-                user_message=user_message,
-                assistant_response=assistant_response,
-                conversation_id=conversation_id,
-                user_id=user_id,
-                retrieved_document_ids=document_ids
-            )
+            # 5. Save conversation to database (best-effort)
+            document_ids = [str(doc.get("document_id", "")) for doc in top_3_documents if doc.get("document_id")]
+            try:
+                conversation_id = await self._save_conversation(
+                    user_message=user_message,
+                    assistant_response=assistant_response,
+                    conversation_id=conversation_id,
+                    user_id=user_id,
+                    retrieved_document_ids=document_ids
+                )
+            except Exception as save_err:
+                logger.warning(f"Failed to persist chat message to database: {save_err}")
+                conversation_id = conversation_id or str(uuid4())
 
             # 6. Extract source citations
-            # Debug: Log what document IDs are being passed to extract_source_citations
-            for i, doc in enumerate(top_3_documents):
-                logger.info(f"Document {i+1} passed to extract_source_citations: document_id={doc.get('document_id')}, filename={doc.get('filename')}")
-            
             sources = extract_source_citations(top_3_documents, limit=3)
-            
-            # Debug: Log what sources are being returned to frontend
-            for i, source in enumerate(sources):
-                logger.info(f"Source {i+1} being sent to frontend: document_id={source.get('document_id')}, filename={source.get('filename')}")
 
             logger.info(
                 f"✅ Chat response generated with {len(sources)} sources "
@@ -230,12 +229,21 @@ Please provide a helpful answer based ONLY on the context above. Cite the docume
             }
             self.supabase.table('chat_messages').insert(user_message_data).execute()
 
+            # Sanitize document IDs to ensure valid UUIDs for PostgreSQL uuid[] column
+            import uuid as _uuid
+            valid_doc_uuids = []
+            for did in (retrieved_document_ids or []):
+                try:
+                    valid_doc_uuids.append(str(_uuid.UUID(str(did))))
+                except (ValueError, AttributeError):
+                    pass
+
             # Save assistant message
             assistant_message_data = {
                 "conversation_id": conversation_id,
                 "role": "assistant",
                 "content": assistant_response,
-                "retrieved_document_ids": retrieved_document_ids,
+                "retrieved_document_ids": valid_doc_uuids,
                 "created_at": datetime.utcnow().isoformat()
             }
             self.supabase.table('chat_messages').insert(assistant_message_data).execute()

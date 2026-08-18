@@ -36,11 +36,11 @@ class Settings(BaseSettings):
 
     # Gemini AI Configuration
     GEMINI_API_KEY: str
-    GEMINI_MODEL: str = "gemini-2.5-flash"
-    GEMINI_VISION_MODEL: str = "gemini-2.5-flash"
-    GEMINI_EMBEDDING_MODEL: str = "text-embedding-004"
+    GEMINI_MODEL: str = "gemini-flash-latest"
+    GEMINI_VISION_MODEL: str = "gemini-flash-latest"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     GEMINI_MAX_RETRIES: int = 3
-    GEMINI_TIMEOUT: float = 30.0
+    GEMINI_TIMEOUT: float = 90.0
     GEMINI_RPM_LIMIT: int = 60  # Requests per minute
     GEMINI_TPM_LIMIT: int = 100000  # Tokens per minute
 
@@ -138,8 +138,8 @@ class Settings(BaseSettings):
 
     # Email Notifications (Resend)
     RESEND_API_KEY: Optional[str] = Field(default=None)
-    FROM_EMAIL: str = Field(default="alert@lohokane.in")
-    ADMIN_EMAIL: str = Field(default="kasimlohar1@gmail.com")
+    FROM_EMAIL: str = Field(default="", description="Sender email address for notifications (required for email features)")
+    ADMIN_EMAIL: str = Field(default="", description="Admin email address for critical alerts (required for email features)")
 
     # Email Testing Mapping (mock emails -> real emails for testing)
     EMAIL_TEST_MAPPING: Optional[str] = Field(default=None, description="Comma-separated pairs of mock:real emails")

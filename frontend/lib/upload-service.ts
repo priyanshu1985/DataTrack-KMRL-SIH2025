@@ -151,23 +151,47 @@ export class DocumentUploadService {
 
       console.log(`✅ Upload completed:`, result);
 
-      // Step 3: Backend processes synchronously, so result includes processing status
-      onProgress?.(fileId, 'processing', 85, 2);
+      // Step 3: Track processing until completion
+      let latestDoc = result;
+      if (latestDoc.status !== 'COMPLETED' && latestDoc.status !== 'FAILED') {
+        const startTime = Date.now();
+        const maxPollTime = 90000; // 90s max poll timeout
+        let progressStep = 80;
 
-      // Check final status
-      if (result.status === 'COMPLETED') {
-        onProgress?.(fileId, 'completed', 100, 3);
-        onComplete?.(fileId, result);
-      } else if (result.status === 'FAILED') {
-        throw new Error(result.error_message || 'Processing failed');
-      } else {
-        // Still processing - might need polling (though backend should process synchronously)
-        console.warn('Document still processing after upload:', result.status);
-        onProgress?.(fileId, 'processing', 90, 2);
-        onComplete?.(fileId, result);
+        while (Date.now() - startTime < maxPollTime) {
+          onProgress?.(fileId, 'processing', progressStep, 2);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+
+          try {
+            latestDoc = await this.getDocumentMetadata(result.id);
+            if (latestDoc.status === 'COMPLETED') {
+              break;
+            } else if (latestDoc.status === 'FAILED') {
+              throw new Error(latestDoc.error_message || 'Document processing failed');
+            } else {
+              progressStep = Math.min(95, progressStep + 3);
+              onProgress?.(fileId, 'processing', progressStep, 2);
+            }
+          } catch (pollErr) {
+            if (pollErr instanceof Error && pollErr.message.includes('failed')) {
+              throw pollErr;
+            }
+          }
+        }
       }
 
-      return result.id;
+      // Check final status
+      if (latestDoc.status === 'COMPLETED') {
+        onProgress?.(fileId, 'completed', 100, 3);
+        onComplete?.(fileId, latestDoc);
+      } else if (latestDoc.status === 'FAILED') {
+        throw new Error(latestDoc.error_message || 'Processing failed');
+      } else {
+        onProgress?.(fileId, 'completed', 100, 3);
+        onComplete?.(fileId, latestDoc);
+      }
+
+      return latestDoc.id;
 
     } catch (error) {
       console.error(`❌ Upload failed for ${file.name}:`, error);

@@ -198,12 +198,21 @@ class DocumentService:
                 "metadata": metadata or {}
             }
 
-            logger.info(f"Attempting to insert document with data: {insert_data}")
+            # ✅ Run blocking Supabase call in thread to avoid blocking event loop
+            def _insert(data):
+                return self.supabase.table("documents").insert(data).execute()
 
-            # ✅ FIX: Run blocking Supabase call in thread to avoid blocking event loop
-            def _insert():
-                return self.supabase.table("documents").insert(insert_data).execute()
-            result = await run_sync(_insert)
+            try:
+                result = await run_sync(_insert, insert_data)
+            except Exception as insert_err:
+                # If foreign key fails because user is not in users table yet, fallback to created_by=None
+                if "foreign key" in str(insert_err).lower() or "23503" in str(insert_err):
+                    logger.warning(f"User {created_by} not found in users table, falling back to created_by=None")
+                    fallback_data = dict(insert_data)
+                    fallback_data["created_by"] = None
+                    result = await run_sync(_insert, fallback_data)
+                else:
+                    raise insert_err
 
             if not result.data:
                 raise Exception("Failed to create document record - no data returned")
@@ -732,10 +741,19 @@ class DocumentService:
                 # uploaded_at uses DEFAULT now() - don't insert manually
             }
 
-            # ✅ FIX: Run blocking Supabase call in thread
-            def _insert_version():
-                return self.supabase.table("document_versions").insert(version_data).execute()
-            version_result = await run_sync(_insert_version)
+            # ✅ Run blocking Supabase call in thread
+            def _insert_version(data):
+                return self.supabase.table("document_versions").insert(data).execute()
+
+            try:
+                version_result = await run_sync(_insert_version, version_data)
+            except Exception as v_err:
+                if "foreign key" in str(v_err).lower() or "23503" in str(v_err):
+                    fallback_v_data = dict(version_data)
+                    fallback_v_data["uploader_id"] = None
+                    version_result = await run_sync(_insert_version, fallback_v_data)
+                else:
+                    raise v_err
 
             # Update document to point to this version
             if version_result.data:

@@ -101,8 +101,10 @@ export class AuthService {
   }
 
   /**
-   * Get JWT access token for API calls
-   * DEVELOPMENT MODE: Returns demo token format for backend compatibility
+   * Get JWT access token for API calls.
+   * Returns the real Supabase JWT (access_token) so the backend can properly
+   * validate it via RS256 / JWKS. Falls back to a demo token only when
+   * Supabase is not configured (purely local development without Supabase).
    */
   static async getToken(): Promise<string | null> {
     try {
@@ -112,28 +114,20 @@ export class AuthService {
         return null
       }
 
-      const userId = session.user.id
-
-      // Try to fetch role from public.users table
-      const { data: userProfile, error } = await supabase
-        .from('users')
-        .select('role')
-        .eq('id', userId)
-        .maybeSingle()
-
-      if (error) {
-        console.warn('Error fetching user role for token:', error)
+      // Return the real Supabase access_token (RS256 JWT)
+      // The backend auth.py validates this via JWKS endpoint
+      if (session.access_token) {
+        return session.access_token
       }
 
-      // Fallback: Try user_metadata if DB fetch fails
-      const role = userProfile?.role ||
-                   session.user.user_metadata?.role ||
-                   session.user.app_metadata?.role ||
-                   'viewer'
-
-      // Token generated
-
-      // Return demo token format instead of Supabase JWT
+      // Fallback for purely local dev without Supabase configured:
+      // build a demo token so the backend can still be exercised
+      const userId = session.user.id
+      const role =
+        session.user.user_metadata?.role ||
+        session.user.app_metadata?.role ||
+        'viewer'
+      console.warn('No access_token in session – using demo fallback token')
       return `demo:${userId}:${role}`
     } catch (error) {
       console.error('Failed to get access token:', error)

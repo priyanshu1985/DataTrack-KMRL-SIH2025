@@ -8,6 +8,11 @@ FastAPI Application for DataTrack AI Service (updated).
 - Integrates metrics collector where available
 Original: cleaned up version you provided. :contentReference[oaicite:7]{index=7}
 """
+import sys
+import asyncio
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
 import time
 import logging
 from contextlib import asynccontextmanager
@@ -126,7 +131,14 @@ app.add_middleware(
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allow_headers=["*"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "X-Requested-With",
+        "Origin",
+        "X-Process-Time-Ms",
+    ],
 )
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
@@ -134,7 +146,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 from .routers import documents_router
 from .routers.realtime import router as realtime_router
 from .routers.notifications import router as notifications_router
-from .routers.auth import router as auth_router
+from .routers.auth import router as auth_router, get_current_user
 from .routers.analytics import router as analytics_router
 from .routers.chat import router as chat_router
 
@@ -363,7 +375,15 @@ async def process_document(
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/process/batch", response_model=List[DocumentProcessResponse], tags=["Processing"])
-async def process_batch(requests: List[DocumentProcessRequest], current_user: Dict = Depends(lambda request=None: {"id": "system", "role": "admin"}), classifier: ClassifierService = Depends(get_classifier), extractor: ExtractorService = Depends(get_extractor), scorer: ScorerService = Depends(get_scorer), summarizer: SummarizerService = Depends(get_summarizer), ocr_service: VisionOCRService = Depends(get_ocr_service)):
+async def process_batch(
+    requests: List[DocumentProcessRequest],
+    current_user: Dict = Depends(get_current_user),
+    classifier: ClassifierService = Depends(get_classifier),
+    extractor: ExtractorService = Depends(get_extractor),
+    scorer: ScorerService = Depends(get_scorer),
+    summarizer: SummarizerService = Depends(get_summarizer),
+    ocr_service: VisionOCRService = Depends(get_ocr_service)
+):
     """
     Batch processing of multiple documents. Runs the same synchronous pipeline for each item.
     Note: for demo only - may be slow if too many items.
