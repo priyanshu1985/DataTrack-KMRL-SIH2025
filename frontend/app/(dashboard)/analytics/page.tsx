@@ -35,35 +35,32 @@ import {
   Activity
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { analyticsAPI } from "@/lib/api-service";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/language-context";
 
 export default function AnalyticsPage() {
   const [timeRange, setTimeRange] = useState("30");
-  const [loading, setLoading] = useState(true);
-  const [analyticsData, setAnalyticsData] = useState<any>(null);
   const { t } = useLanguage();
 
-  // Fetch analytics data when timeRange changes
-  useEffect(() => {
-    const fetchAnalytics = async () => {
-      try {
-        setLoading(true);
-        const data = await analyticsAPI.getAnalyticsStats(parseInt(timeRange));
-        setAnalyticsData(data);
-      } catch (error) {
-        console.error('Failed to fetch analytics:', error);
-        toast.error('Failed to load analytics', {
-          description: error instanceof Error ? error.message : 'Unknown error'
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
+  const {
+    data: analyticsData,
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: ['analytics-stats', timeRange],
+    queryFn: () => analyticsAPI.getAnalyticsStats(parseInt(timeRange, 10)),
+    staleTime: 60 * 1000,
+  });
 
-    fetchAnalytics();
-  }, [timeRange]);
+  useEffect(() => {
+    if (queryError) {
+      toast.error('Failed to load analytics', {
+        description: queryError instanceof Error ? queryError.message : 'Unknown error',
+      });
+    }
+  }, [queryError]);
 
   const exportData = (format: string) => {
     // Export functionality would be implemented here
@@ -121,20 +118,20 @@ export default function AnalyticsPage() {
   })) || [];
 
   const categoryData = analyticsData?.category_distribution?.map((cat: any, idx: number) => ({
-    name: cat.category || 'Unknown',
-    value: cat.count || 0,
+    name: cat.category || cat.name || 'Unknown',
+    value: cat.count ?? cat.value ?? 0,
     color: getColorForCategory(idx)
   })) || [];
 
   const priorityData = analyticsData?.priority_distribution?.map((pri: any, idx: number) => ({
-    name: `Priority ${pri.priority || 0}`,
-    value: pri.count || 0,
+    name: pri.name || `Priority ${pri.priority || 0}`,
+    value: pri.count ?? pri.value ?? 0,
     color: getColorForCategory(idx)
   })) || [];
 
   const languageData = analyticsData?.language_distribution?.map((lang: any, idx: number) => ({
-    name: lang.language || 'Unknown',
-    value: lang.count || 0,
+    name: lang.language || lang.name || 'Unknown',
+    value: lang.count ?? lang.value ?? 0,
     color: getColorForCategory(idx)
   })) || [];
 

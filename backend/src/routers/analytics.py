@@ -1,16 +1,22 @@
 """
 Analytics router for DataTrack dashboard and analytics pages.
-Provides simple, aggregated metrics from documents and entities tables.
+Provides aggregated metrics with:
+- Read-through TTL caching (Cache-Aside) + invalidation hook
+- Single-round-trip PostgreSQL RPC when deployed
+- Parallelized asyncio.gather + head-only count queries fallback (no full-table scan)
 """
 import asyncio
 import functools
 import logging
+import threading
+import time
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from ..routers.auth import get_current_user
+from ..schemas.requests import DocumentCategory
 from ..services.document_service import get_document_service, DocumentService
 
 logger = logging.getLogger(__name__)
@@ -18,10 +24,143 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
 
+class _AnalyticsTTLCache:
+    """Thread-safe short-TTL read-through cache for analytics responses."""
+
+    def __init__(self):
+        self._store: Dict[str, tuple[float, Dict[str, Any]]] = {}
+        self._lock = threading.Lock()
+
+    def get(self, key: str) -> Optional[Dict[str, Any]]:
+        now = time.time()
+        with self._lock:
+            entry = self._store.get(key)
+            if not entry:
+                return None
+            expires_at, data = entry
+            if now >= expires_at:
+                del self._store[key]
+                return None
+            return data
+
+    def set(self, key: str, data: Dict[str, Any], ttl_seconds: int) -> None:
+        with self._lock:
+            self._store[key] = (time.time() + ttl_seconds, data)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._store.clear()
+
+
+_analytics_cache = _AnalyticsTTLCache()
+
+
+def invalidate_analytics_cache() -> None:
+    """Invalidate cached dashboard and analytics payloads on document mutations."""
+    _analytics_cache.clear()
+
+
 # Async helper for blocking Supabase calls
 async def run_sync(f, *args, **kwargs):
     """Run a synchronous function in a thread to avoid blocking the event loop."""
     return await asyncio.to_thread(functools.partial(f, *args, **kwargs))
+
+
+async def _fetch_dashboard_via_rpc(client) -> Optional[Dict[str, Any]]:
+    """Attempt single-round-trip SQL aggregation via Supabase RPC."""
+    try:
+        res = await run_sync(lambda: client.rpc("get_dashboard_stats").execute())
+        if isinstance(res.data, dict):
+            return res.data
+    except Exception as e:
+        logger.debug(f"get_dashboard_stats RPC unavailable, using parallel query fallback: {e}")
+    return None
+
+
+async def _fetch_dashboard_parallel(client) -> Dict[str, Any]:
+    """Fallback: run all dashboard counts and lists concurrently without scanning the full table."""
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    known_categories = [c.value for c in DocumentCategory]
+
+    total_task = run_sync(lambda: client.table("documents").select("id", count="exact", head=True).execute())
+    processing_task = run_sync(
+        lambda: client.table("documents").select("id", count="exact", head=True).eq("status", "PROCESSING").execute()
+    )
+    completed_today_task = run_sync(
+        lambda: client.table("documents")
+        .select("id", count="exact", head=True)
+        .eq("status", "COMPLETED")
+        .gte("created_at", today_start)
+        .execute()
+    )
+    failed_task = run_sync(
+        lambda: client.table("documents").select("id", count="exact", head=True).eq("status", "FAILED").execute()
+    )
+    recent_task = run_sync(
+        lambda: client.table("documents")
+        .select("id, title, filename, category, status, created_at, priority")
+        .order("created_at", desc=True)
+        .limit(10)
+        .execute()
+    )
+    alerts_task = run_sync(
+        lambda: client.table("documents")
+        .select("id, title, filename, priority, category, status")
+        .gte("priority", 7)
+        .order("priority", desc=True)
+        .limit(10)
+        .execute()
+    )
+    category_tasks = [
+        run_sync(
+            lambda cat=cat: client.table("documents")
+            .select("id", count="exact", head=True)
+            .eq("category", cat)
+            .execute()
+        )
+        for cat in known_categories
+    ]
+
+    results = await asyncio.gather(
+        total_task,
+        processing_task,
+        completed_today_task,
+        failed_task,
+        recent_task,
+        alerts_task,
+        *category_tasks,
+    )
+
+    total_res, proc_res, comp_res, fail_res, recent_res, alerts_res = results[:6]
+    cat_results = results[6:]
+
+    total_documents = total_res.count or 0
+    categorized_sum = 0
+    category_counts: Dict[str, int] = {}
+    for cat, res in zip(known_categories, cat_results):
+        cnt = res.count or 0
+        if cnt > 0:
+            category_counts[cat] = cnt
+            categorized_sum += cnt
+
+    uncategorized = max(0, total_documents - categorized_sum)
+    if uncategorized > 0:
+        category_counts["GENERAL"] = category_counts.get("GENERAL", 0) + uncategorized
+
+    category_distribution = [
+        {"name": k, "value": v}
+        for k, v in sorted(category_counts.items(), key=lambda x: x[1], reverse=True)
+    ]
+
+    return {
+        "total_documents": total_documents,
+        "processing_count": proc_res.count or 0,
+        "completed_today": comp_res.count or 0,
+        "failed_count": fail_res.count or 0,
+        "recent_documents": recent_res.data or [],
+        "category_distribution": category_distribution,
+        "priority_alerts": alerts_res.data or [],
+    }
 
 
 @router.get("/dashboard")
@@ -31,110 +170,40 @@ async def get_dashboard_stats(
     current_user: Dict = Depends(get_current_user)
 ):
     """
-    Get dashboard overview stats.
-
-    Returns:
-    - total_documents: Total count
-    - processing_count: Currently processing
-    - completed_today: Completed since midnight
-    - failed_count: Failed documents
-    - recent_documents: Last 10 documents
-    - category_distribution: Group by category
-    - priority_alerts: Documents with priority >= 7
+    Get dashboard overview stats (read-through cached, single RPC or parallel queries).
     """
     try:
+        cache_key = "dashboard:global"
+        cached = _analytics_cache.get(cache_key)
+        if cached is not None:
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "success": True,
+                    "data": cached,
+                    "message": "Dashboard stats retrieved (cached)"
+                },
+                headers={"X-Cache": "HIT"}
+            )
+
         client = doc_service.supabase
         if not client:
             raise Exception("Supabase client not available")
 
-        # Total documents count
-        total_result = await run_sync(
-            lambda: client.table("documents").select("id", count="exact").execute()
-        )
-        total_documents = total_result.count or 0
+        payload = await _fetch_dashboard_via_rpc(client)
+        if payload is None:
+            payload = await _fetch_dashboard_parallel(client)
 
-        # Processing count
-        processing_result = await run_sync(
-            lambda: client.table("documents")
-                .select("id", count="exact")
-                .eq("status", "PROCESSING")
-                .execute()
-        )
-        processing_count = processing_result.count or 0
-
-        # Completed today
-        today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
-        completed_today_result = await run_sync(
-            lambda: client.table("documents")
-                .select("id", count="exact")
-                .eq("status", "COMPLETED")
-                .gte("created_at", today_start)
-                .execute()
-        )
-        completed_today = completed_today_result.count or 0
-
-        # Failed count
-        failed_result = await run_sync(
-            lambda: client.table("documents")
-                .select("id", count="exact")
-                .eq("status", "FAILED")
-                .execute()
-        )
-        failed_count = failed_result.count or 0
-
-        # Recent documents (last 10)
-        recent_docs_result = await run_sync(
-            lambda: client.table("documents")
-                .select("id, title, filename, category, status, created_at, priority")
-                .order("created_at", desc=True)
-                .limit(10)
-                .execute()
-        )
-        recent_documents = recent_docs_result.data or []
-
-        # Category distribution
-        all_docs_result = await run_sync(
-            lambda: client.table("documents")
-                .select("category")
-                .execute()
-        )
-
-        category_counts: Dict[str, int] = {}
-        for doc in (all_docs_result.data or []):
-            cat = doc.get("category") or "GENERAL"
-            category_counts[cat] = category_counts.get(cat, 0) + 1
-
-        category_distribution = [
-            {"name": k, "value": v}
-            for k, v in sorted(category_counts.items(), key=lambda x: x[1], reverse=True)
-        ]
-
-        # Priority alerts (priority >= 7)
-        priority_alerts_result = await run_sync(
-            lambda: client.table("documents")
-                .select("id, title, filename, priority, category, status")
-                .gte("priority", 7)
-                .order("priority", desc=True)
-                .limit(10)
-                .execute()
-        )
-        priority_alerts = priority_alerts_result.data or []
+        _analytics_cache.set(cache_key, payload, ttl_seconds=30)
 
         return JSONResponse(
             status_code=200,
             content={
                 "success": True,
-                "data": {
-                    "total_documents": total_documents,
-                    "processing_count": processing_count,
-                    "completed_today": completed_today,
-                    "failed_count": failed_count,
-                    "recent_documents": recent_documents,
-                    "category_distribution": category_distribution,
-                    "priority_alerts": priority_alerts
-                },
+                "data": payload,
                 "message": "Dashboard stats retrieved"
-            }
+            },
+            headers={"X-Cache": "MISS"}
         )
 
     except Exception as e:
@@ -169,6 +238,19 @@ async def get_analytics_stats(
     - avg_processing_time_seconds: Average processing time
     """
     try:
+        cache_key = f"stats:{days}"
+        cached = _analytics_cache.get(cache_key)
+        if cached is not None:
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "success": True,
+                    "data": cached,
+                    "message": f"Analytics stats for last {days} days retrieved (cached)"
+                },
+                headers={"X-Cache": "HIT"}
+            )
+
         client = doc_service.supabase
         if not client:
             raise Exception("Supabase client not available")
@@ -177,12 +259,20 @@ async def get_analytics_stats(
         end_date = datetime.now()
         start_date = end_date - timedelta(days=days)
 
-        # Get all documents in range
-        docs_in_range_result = await run_sync(
-            lambda: client.table("documents")
-                .select("created_at, updated_at, status, category, priority, language")
-                .gte("created_at", start_date.isoformat())
-                .execute()
+        # Run document range query and entities query concurrently
+        docs_in_range_result, entities_result = await asyncio.gather(
+            run_sync(
+                lambda: client.table("documents")
+                    .select("created_at, updated_at, status, category, priority, language")
+                    .gte("created_at", start_date.isoformat())
+                    .execute()
+            ),
+            run_sync(
+                lambda: client.table("entities")
+                    .select("entity_type")
+                    .limit(1000)
+                    .execute()
+            ),
         )
         docs_in_range = docs_in_range_result.data or []
 
@@ -233,14 +323,6 @@ async def get_analytics_stats(
             for k, v in priority_buckets.items()
         ]
 
-        # Top entities from entities table
-        entities_result = await run_sync(
-            lambda: client.table("entities")
-                .select("entity_type, entity_value")
-                .limit(1000)  # Limit to avoid huge queries
-                .execute()
-        )
-
         entity_type_counts: Dict[str, int] = {}
         for ent in (entities_result.data or []):
             etype = ent.get("entity_type") or "UNKNOWN"
@@ -286,23 +368,27 @@ async def get_analytics_stats(
             if processing_times else 0
         )
 
+        stats_payload = {
+            "processing_volume": processing_volume,
+            "category_distribution": category_distribution,
+            "priority_distribution": priority_distribution,
+            "top_entities": top_entities,
+            "language_distribution": language_distribution,
+            "success_rate": success_rate,
+            "avg_processing_time": avg_processing_time,
+            "total_entities": sum(int(e.get("count", 0)) for e in top_entities),
+            "total_documents": total
+        }
+        _analytics_cache.set(cache_key, stats_payload, ttl_seconds=60)
+
         return JSONResponse(
             status_code=200,
             content={
                 "success": True,
-                "data": {
-                    "processing_volume": processing_volume,
-                    "category_distribution": category_distribution,
-                    "priority_distribution": priority_distribution,
-                    "top_entities": top_entities,
-                    "language_distribution": language_distribution,
-                    "success_rate": success_rate,
-                    "avg_processing_time": avg_processing_time,
-                    "total_entities": sum(int(e.get("count", 0)) for e in top_entities),
-                    "total_documents": total
-                },
+                "data": stats_payload,
                 "message": f"Analytics stats for last {days} days retrieved"
-            }
+            },
+            headers={"X-Cache": "MISS"}
         )
 
     except Exception as e:

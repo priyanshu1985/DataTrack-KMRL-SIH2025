@@ -101,38 +101,42 @@ export class AuthService {
   }
 
   /**
-   * Get JWT access token for API calls.
-   * Returns the real Supabase JWT (access_token) so the backend can properly
-   * validate it via RS256 / JWKS. Falls back to a demo token only when
-   * Supabase is not configured (purely local development without Supabase).
+   * Fast, zero-network-hop auth context from the cached local Supabase session.
+   * Use for API calls instead of getCurrentUser() to avoid per-request DB round-trips.
    */
-  static async getToken(): Promise<string | null> {
+  static async getSessionAuth(): Promise<{ userId: string; token: string } | null> {
     try {
       const session = await this.getSession()
-      if (!session) {
-        console.warn('No session found')
+      if (!session?.user) {
         return null
       }
 
-      // Return the real Supabase access_token (RS256 JWT)
-      // The backend auth.py validates this via JWKS endpoint
-      if (session.access_token) {
-        return session.access_token
-      }
-
-      // Fallback for purely local dev without Supabase configured:
-      // build a demo token so the backend can still be exercised
       const userId = session.user.id
       const role =
         session.user.user_metadata?.role ||
         session.user.app_metadata?.role ||
         'viewer'
-      console.warn('No access_token in session – using demo fallback token')
-      return `demo:${userId}:${role}`
+
+      const token = session.access_token || `demo:${userId}:${role}`
+      return { userId, token }
     } catch (error) {
-      console.error('Failed to get access token:', error)
+      console.error('Failed to read session auth:', error)
       return null
     }
+  }
+
+  /**
+   * Get JWT access token for API calls.
+   * Returns the real Supabase JWT (access_token) so the backend can properly
+   * validate it via JWKS / local cache.
+   */
+  static async getToken(): Promise<string | null> {
+    const auth = await this.getSessionAuth()
+    if (!auth) {
+      console.warn('No session found')
+      return null
+    }
+    return auth.token
   }
 
   /**

@@ -9,7 +9,7 @@ Document management API router.
 """
 import logging
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 from uuid import uuid4
 import asyncio
@@ -195,6 +195,11 @@ async def upload_document(
 
         # Spawn background processing task
         asyncio.create_task(_run_pipeline_bg(db_document_id, s3_key, user_id, file_content, callback_url))
+        try:
+            from .analytics import invalidate_analytics_cache
+            invalidate_analytics_cache()
+        except Exception:
+            pass
 
         # Get document record
         document = await doc_service.get_document(db_document_id, user_id)
@@ -390,7 +395,11 @@ async def download_document_stream(
             # Create streaming response
             def iter_file():
                 try:
-                    # Read in chunks from S3 response body\n                    while True:\n                        chunk = response['Body'].read(8192)\n                        if not chunk:\n                            break
+                    # Read in chunks from S3 response body
+                    while True:
+                        chunk = response['Body'].read(8192)
+                        if not chunk:
+                            break
                         yield chunk
                 finally:
                     response['Body'].close()

@@ -264,6 +264,11 @@ async def process_document_pipeline(
         total_time = time.time() - pipeline_start
         logger.info(f"⚡ TOTAL PIPELINE TIME: {total_time:.2f}s (optimized with unified AI pipeline)")
         logger.info(f"✅ Successfully processed document {document_id}")
+        try:
+            from ..routers.analytics import invalidate_analytics_cache
+            invalidate_analytics_cache()
+        except Exception:
+            pass
         return True
 
     except ProcessingError as e:

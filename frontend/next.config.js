@@ -26,5 +26,15 @@ const nextConfig = {
       },
     ];
   },
-  transpilePackages: ['lucide-react'],
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@mui/material',
+      '@mui/x-charts',
+      'recharts',
+      'date-fns',
+    ],
+  },
 }
+
+export default nextConfig;
