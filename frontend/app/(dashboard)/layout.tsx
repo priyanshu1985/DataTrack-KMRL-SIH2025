@@ -4,52 +4,28 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { Navbar } from "@/components/layout/Navbar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { NotificationProvider } from "@/components/notification-provider";
-import { useAuth } from "@/contexts/auth-context";
-import { useSSE } from "@/hooks/use-sse";
+import { RealtimeProvider } from "@/contexts/realtime-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-
-// SSE Provider component
-function SSEProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-
-  // Initialize SSE connection when user is available
-  const { isConnected, error } = useSSE({
-    autoConnect: true,
-    showToasts: true,
-    handlers: {
-      onConnectionEstablished: (data) => {
-        console.log('🎉 Real-time notifications connected for:', user?.email);
-      },
-      onError: (err) => {
-        console.error('🚨 SSE Connection Error:', err);
-      }
-    }
-  });
-
-  useEffect(() => {
-    if (user) {
-      console.log('👤 User logged in, initializing SSE for:', user.email, 'ID:', user.id);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (isConnected) {
-      console.log('🔔 SSE connected, ready to receive notifications');
-    } else if (error) {
-      console.error('❌ SSE connection error:', error);
-    }
-  }, [isConnected, error]);
-
-  return <>{children}</>;
-}
+import { useState } from "react";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30 * 1000,
+            gcTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
+            retry: 1,
+          },
+        },
+      })
+  );
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -57,7 +33,7 @@ export default function DashboardLayout({
     <AuthGuard>
       <QueryClientProvider client={queryClient}>
         <NotificationProvider>
-          <SSEProvider>
+          <RealtimeProvider>
             <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 dark:from-black dark:via-neutral-950 dark:to-black">
               <Navbar onMobileMenuToggle={() => setIsMobileSidebarOpen(true)} />
               <div className="flex">
@@ -74,7 +50,7 @@ export default function DashboardLayout({
                 </main>
               </div>
             </div>
-          </SSEProvider>
+          </RealtimeProvider>
         </NotificationProvider>
       </QueryClientProvider>
     </AuthGuard>

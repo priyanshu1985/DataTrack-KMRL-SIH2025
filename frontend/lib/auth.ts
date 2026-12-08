@@ -101,44 +101,42 @@ export class AuthService {
   }
 
   /**
-   * Get JWT access token for API calls
-   * DEVELOPMENT MODE: Returns demo token format for backend compatibility
+   * Fast, zero-network-hop auth context from the cached local Supabase session.
+   * Use for API calls instead of getCurrentUser() to avoid per-request DB round-trips.
    */
-  static async getToken(): Promise<string | null> {
+  static async getSessionAuth(): Promise<{ userId: string; token: string } | null> {
     try {
       const session = await this.getSession()
-      if (!session) {
-        console.warn('No session found')
+      if (!session?.user) {
         return null
       }
 
       const userId = session.user.id
+      const role =
+        session.user.user_metadata?.role ||
+        session.user.app_metadata?.role ||
+        'viewer'
 
-      // Try to fetch role from public.users table
-      const { data: userProfile, error } = await supabase
-        .from('users')
-        .select('role')
-        .eq('id', userId)
-        .maybeSingle()
-
-      if (error) {
-        console.warn('Error fetching user role for token:', error)
-      }
-
-      // Fallback: Try user_metadata if DB fetch fails
-      const role = userProfile?.role ||
-                   session.user.user_metadata?.role ||
-                   session.user.app_metadata?.role ||
-                   'viewer'
-
-      // Token generated
-
-      // Return demo token format instead of Supabase JWT
-      return `demo:${userId}:${role}`
+      const token = session.access_token || `demo:${userId}:${role}`
+      return { userId, token }
     } catch (error) {
-      console.error('Failed to get access token:', error)
+      console.error('Failed to read session auth:', error)
       return null
     }
+  }
+
+  /**
+   * Get JWT access token for API calls.
+   * Returns the real Supabase JWT (access_token) so the backend can properly
+   * validate it via JWKS / local cache.
+   */
+  static async getToken(): Promise<string | null> {
+    const auth = await this.getSessionAuth()
+    if (!auth) {
+      console.warn('No session found')
+      return null
+    }
+    return auth.token
   }
 
   /**

@@ -18,12 +18,23 @@ const nextConfig = {
     ],
   },
   async rewrites() {
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/api/:path*`,
+        destination: `${backendUrl}/api/:path*`,
       },
     ];
   },
-  transpilePackages: ['lucide-react'],
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@mui/material',
+      '@mui/x-charts',
+      'recharts',
+      'date-fns',
+    ],
+  },
 }
+
+export default nextConfig;

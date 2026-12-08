@@ -8,40 +8,29 @@ import { AuthService } from './auth';
 // API base URL
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
 
-// Get user ID for API calls - throws if not authenticated
-const getUserId = async (): Promise<string> => {
-  const user = await AuthService.getCurrentUser();
-  if (!user?.id) {
-    throw new Error('User not authenticated. Please log in to continue.');
-  }
-  return user.id;
-};
-
-// Check if user is authenticated
-const requireAuth = async (): Promise<void> => {
-  const isAuth = await AuthService.isAuthenticated();
-  if (!isAuth) {
+// Resolve userId and auth headers from a single cached session lookup (no network round-trips)
+const getAuthContext = async (): Promise<{ userId: string; headers: Record<string, string>; token: string }> => {
+  const sessionAuth = await AuthService.getSessionAuth();
+  if (!sessionAuth) {
     throw new Error('Authentication required. Please log in to continue.');
   }
+
+  return {
+    userId: sessionAuth.userId,
+    token: sessionAuth.token,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionAuth.token}`,
+    },
+  };
 };
 
 // Common headers for API calls
 const getHeaders = async (includeAuth: boolean = true): Promise<Record<string, string>> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (includeAuth) {
-    const token = await AuthService.getToken();
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-      console.log('🔑 Auth token added to request');
-    } else {
-      console.error('❌ No auth token available - request will fail');
-      throw new Error('Authentication token not available. Please log in again.');
-    }
+  if (!includeAuth) {
+    return { 'Content-Type': 'application/json' };
   }
-
+  const { headers } = await getAuthContext();
   return headers;
 };
 
@@ -51,13 +40,7 @@ export const uploadAPI = {
    * Get presigned upload URL from backend
    */
   async getPresignedUrl(file: File) {
-    console.log('📤 Getting presigned URL for file:', file.name, file.size, 'bytes');
-
-    await requireAuth(); // Ensure user is authenticated
-    const userId = await getUserId();
-    console.log('👤 User ID:', userId);
-
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const requestBody = {
       filename: file.name,
@@ -96,9 +79,7 @@ export const uploadAPI = {
    * Notify backend that file upload is complete
    */
   async notifyUploadComplete(documentId: string, s3Key: string, fileSize: number) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const response = await fetch(`${API_BASE_URL}/api/documents/${documentId}/uploaded?user_id=${userId}`, {
       method: 'POST',
@@ -125,13 +106,7 @@ export const uploadAPI = {
    * Proxy upload (fallback method)
    */
   async proxyUpload(file: File) {
-    await requireAuth();
-    const userId = await getUserId();
-    const token = await AuthService.getToken();
-
-    if (!token) {
-      throw new Error('Authentication token not available. Please log in again.');
-    }
+    const { userId, token } = await getAuthContext();
 
     const formData = new FormData();
     formData.append('file', file);
@@ -174,9 +149,7 @@ export const documentAPI = {
     includeURL: boolean = true,
     urlExpiresIn: number = 3600
   ) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const params = new URLSearchParams({
       user_id: userId,
@@ -214,9 +187,7 @@ export const documentAPI = {
     page?: number;
     page_size?: number;
   } = {}) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const searchParams = new URLSearchParams({
       user_id: userId,
@@ -248,9 +219,7 @@ export const documentAPI = {
    * Request reprocessing of a document
    */
   async reprocessDocument(documentId: string, forceReprocess: boolean = false) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const response = await fetch(`${API_BASE_URL}/api/documents/${documentId}/process?user_id=${userId}`, {
       method: 'POST',
@@ -278,9 +247,7 @@ export const documentAPI = {
    * Get entities extracted from a document
    */
   async getDocumentEntities(documentId: string) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const params = new URLSearchParams({ user_id: userId });
 
@@ -305,9 +272,7 @@ export const documentAPI = {
    * Get download URL for a document
    */
   async getDownloadUrl(documentId: string) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const response = await fetch(`${API_BASE_URL}/api/documents/${documentId}/download?user_id=${userId}`, {
       method: 'GET',
@@ -417,33 +382,41 @@ export const processingAPI = {
 // Analytics and stats
 export const analyticsAPI = {
   /**
-   * Get processing statistics (legacy endpoint)
+   * Get health status from backend
+   */
+  async getHealth() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`, {
+        method: 'GET'
+      });
+      if (!response.ok) {
+        return { success: false, status: 'degraded' };
+      }
+      return await response.json();
+    } catch (err) {
+      return { success: false, status: 'down' };
+    }
+  },
+
+  /**
+   * Get processing statistics
    */
   async getProcessingStats() {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
-
-    const response = await fetch(`${API_BASE_URL}/api/documents/stats/processing?user_id=${userId}`, {
-      method: 'GET',
-      headers
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: 'Failed to get stats' }));
-      throw new Error(error.detail || `HTTP ${response.status}`);
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`, {
+        method: 'GET'
+      });
+      return await response.json();
+    } catch {
+      return { success: false };
     }
-
-    return await response.json();
   },
 
   /**
    * Get dashboard stats (for Dashboard page)
    */
   async getDashboardStats() {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const response = await fetch(`${API_BASE_URL}/api/analytics/dashboard?user_id=${userId}`, {
       method: 'GET',
@@ -479,9 +452,7 @@ export const analyticsAPI = {
    * Get analytics stats (for Analytics page)
    */
   async getAnalyticsStats(days: number = 30) {
-    await requireAuth();
-    const userId = await getUserId();
-    const headers = await getHeaders();
+    const { userId, headers } = await getAuthContext();
 
     const params = new URLSearchParams({
       user_id: userId,

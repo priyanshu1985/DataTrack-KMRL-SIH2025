@@ -104,12 +104,13 @@ class EmbeddingsService:
             logger.warning(f"Text truncated to {max_chars} chars for embedding")
 
         try:
-            # Generate embedding using Gemini
+            # Generate embedding using Gemini with explicit 768 dimensionality
             result = await asyncio.to_thread(
                 genai.embed_content,
                 model=self._model_name,
                 content=text,
-                task_type=task_type
+                task_type=task_type,
+                output_dimensionality=self.EMBEDDING_DIMENSIONS
             )
 
             embedding = result['embedding']

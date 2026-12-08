@@ -56,13 +56,14 @@ const saveLanguage = (lang: Language): void => {
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>('en');
-  const [isHydrated, setIsHydrated] = useState(false);
 
-  // Initialize language on mount (client-side only)
+  // Initialize language on mount (client-side only) without blocking initial SSR/paint
   useEffect(() => {
     const initialLanguage = loadLanguage();
     setLanguageState(initialLanguage);
-    setIsHydrated(true);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = initialLanguage === 'ml' ? 'ml' : 'en';
+    }
   }, []);
 
   // Translation function
@@ -97,11 +98,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     t,
     toggleLanguage,
   };
-
-  // Prevent hydration mismatch by rendering children only after client-side initialization
-  if (!isHydrated) {
-    return null;
-  }
 
   return (
     <LanguageContext.Provider value={value}>

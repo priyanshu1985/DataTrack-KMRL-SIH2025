@@ -1,12 +1,11 @@
 """
-Document management API router (updated).
-- Router lives under /api/documents (no versioning)
-- Enforces simple token-based auth + RBAC
+Document management API router.
+- Router lives under /api/documents
+- Uses proper JWT auth from auth.py (supports both Supabase JWT and demo tokens)
 - Strict file type & size validation
-- Synchronous processing (no background tasks)
-- Optional callback webhook support and simple SSE subscription for process-complete notifications
+- Synchronous processing pipeline
+- Optional callback webhook and SSE notifications
 - Consistent error format
-Original: cleaned up version you provided. :contentReference[oaicite:8]{index=8}
 """
 import logging
 import json
@@ -19,7 +18,9 @@ from fastapi import APIRouter, HTTPException, Depends, Query, File, UploadFile, 
 from fastapi.responses import JSONResponse, StreamingResponse
 import httpx
 
-from ..routers.auth import get_current_user  # Import from auth.py
+# ✅ Use the single, correct auth dependency from auth.py
+# This validates real Supabase JWTs as primary, and demo tokens as fallback
+from ..routers.auth import get_current_user, require_role
 from ..clients.s3client import make_s3_client, generate_presign_get
 from ..config.settings import get_settings
 from ..schemas.documents import (
@@ -34,39 +35,10 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
 # -------------------------
-# Simple demo auth + RBAC
+# Auth is handled by auth.py (imported above)
+# - Primary: Supabase JWT validation (RS256)
+# - Fallback: demo:{user_id}:{role} tokens for local development
 # -------------------------
-# DEMO token format (for hackathon demo):
-#   Authorization: Bearer demo:{user_id}:{role}
-# examples:
-#   Bearer demo:alice:user
-#   Bearer demo:bob:admin
-# This is intentionally simple. Replace with JWT or real auth in production.
-
-def parse_demo_token(auth_header: Optional[str]) -> Dict[str, str]:
-    if not auth_header:
-        raise HTTPException(status_code=401, detail="Missing Authorization header")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Invalid Authorization header")
-    token = auth_header[len("Bearer "):].strip()
-    if not token.startswith("demo:"):
-        raise HTTPException(status_code=401, detail="Invalid demo token format")
-    parts = token.split(":")
-    if len(parts) != 3:
-        raise HTTPException(status_code=401, detail="Invalid demo token format (expected demo:{user_id}:{role})")
-    _, user_id, role = parts
-    return {"id": user_id, "role": role}
-
-async def get_current_user(request: Request) -> Dict[str, str]:
-    auth_header = request.headers.get("authorization") or request.headers.get("Authorization")
-    return parse_demo_token(auth_header)
-
-def require_role(allowed_roles: List[str]):
-    async def _checker(current_user: Dict = Depends(get_current_user)):
-        if current_user.get("role") not in allowed_roles:
-            raise HTTPException(status_code=403, detail="Forbidden: insufficient role")
-        return current_user
-    return _checker
 
 # -------------------------
 # Simple SSE manager
@@ -196,50 +168,55 @@ async def upload_document(
                 pass
             return make_error(500, f"Failed to create document record: {db_err}")
 
-        # Synchronous processing (no background tasks)
-        # ✅ Pass file content directly to pipeline for faster OCR
-        try:
-            processing_result = await process_document_pipeline(
-                document_id=db_document_id,
-                s3_key=s3_key,
-                user_id=user_id,
-                doc_service=doc_service,
-                file_content=file_content  # ✅ NEW: Direct file content for OCR
-            )
-        except Exception as proc_err:
-            logger.exception("Processing pipeline error")
-            # mark document as failed in DB (best-effort)
+        # Asynchronous background processing (instant sub-second response to browser)
+        async def _run_pipeline_bg(doc_id: str, key: str, uid: str, content_bytes: bytes, cb_url: Optional[str]):
             try:
-                await doc_service.update_document_status(db_document_id, DocumentStatus.FAILED)
-            except Exception:
-                logger.debug("Failed to update document status")
-            return make_error(500, f"Processing failed: {proc_err}")
-        finally:
-            # ✅ Clear file content from memory for security
-            del file_content
+                res = await process_document_pipeline(
+                    document_id=doc_id,
+                    s3_key=key,
+                    user_id=uid,
+                    doc_service=doc_service,
+                    file_content=content_bytes
+                )
+                if cb_url:
+                    try:
+                        async with httpx.AsyncClient(timeout=10.0) as client:
+                            payload = {"document_id": doc_id, "status": "processed" if res else "failed", "result": res}
+                            await client.post(cb_url, json=payload)
+                    except Exception:
+                        pass
+                await _push_sse(uid, {"type": "document_processed", "document_id": doc_id, "status": "processed" if res else "failed"})
+            except Exception as proc_err:
+                logger.exception("Background pipeline error: %s", proc_err)
+                try:
+                    await doc_service.update_document_status(doc_id, DocumentStatus.FAILED)
+                except Exception:
+                    pass
 
-        # Notify via webhook callback_url if provided
-        if callback_url:
-            try:
-                async with httpx.AsyncClient(timeout=10.0) as client:
-                    payload = {"document_id": db_document_id, "status": "processed", "result": processing_result}
-                    await client.post(callback_url, json=payload)
-                    logger.info("Callback posted to %s", callback_url)
-            except Exception as cb_err:
-                logger.warning("Callback failed: %s", cb_err)
-
-        # Notify SSE subscribers (simple in-memory)
+        # Spawn background processing task
+        asyncio.create_task(_run_pipeline_bg(db_document_id, s3_key, user_id, file_content, callback_url))
         try:
-            await _push_sse(user_id, {"type": "document_processed", "document_id": db_document_id, "status": "processed"})
+            from .analytics import invalidate_analytics_cache
+            invalidate_analytics_cache()
         except Exception:
-            logger.debug("SSE push failed (no subscribers?)")
+            pass
 
-        # ⚡ OPTIMIZED: Get updated document (SSE already notified frontend)
+        # Get document record
         document = await doc_service.get_document(db_document_id, user_id)
         if not document:
-            return make_error(404, "Document not found after processing")
+            document = await doc_service.get_document(db_document_id)
 
-        return JSONResponse(status_code=200, content={"success": True, "data": document.model_dump(mode='json'), "message": "Uploaded and processed"})
+        if not document:
+            return make_error(404, "Document not found after upload")
+
+        return JSONResponse(
+            status_code=200,
+            content={
+                "success": True,
+                "data": document.model_dump(mode='json'),
+                "message": "File uploaded successfully. Processing started in background."
+            }
+        )
 
     except HTTPException:
         raise
@@ -418,7 +395,11 @@ async def download_document_stream(
             # Create streaming response
             def iter_file():
                 try:
-                    # Read in chunks from S3 response body\n                    while True:\n                        chunk = response['Body'].read(8192)\n                        if not chunk:\n                            break
+                    # Read in chunks from S3 response body
+                    while True:
+                        chunk = response['Body'].read(8192)
+                        if not chunk:
+                            break
                         yield chunk
                 finally:
                     response['Body'].close()

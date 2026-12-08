@@ -90,11 +90,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setError(null)
       const result = await AuthService.signIn(email, password)
 
-      // ✅ Update role immediately after sign in
-      const newUser = result.user
-      if (newUser) {
-        setRole(extractRole(newUser as User))
-      }
+      // Update user and role immediately to prevent AuthGuard redirect race
+      const newUser = result.user ?? null
+      setUser(newUser as User | null)
+      setRole(extractRole(newUser as User | null))
 
       return result as unknown as AuthResult
     } catch (err: unknown) {
@@ -109,11 +108,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setError(null)
       const result = await AuthService.signUp(email, password, name, role, department)
 
-      // ✅ Update role immediately after sign up
-      const newUser = result.user
-      if (newUser) {
-        setRole(extractRole(newUser as User))
-      }
+      // Update user and role immediately after sign up
+      const newUser = result.user ?? null
+      setUser(newUser as User | null)
+      setRole(extractRole(newUser as User | null))
 
       return result as unknown as AuthResult
     } catch (err: unknown) {
